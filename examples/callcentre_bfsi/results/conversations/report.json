@@ -1,0 +1,193 @@
+{
+  "dataset": "data/conversations.jsonl",
+  "reports": [
+    {
+      "system": "Niyam (keyword signals, offline) - conversations",
+      "conversations": 200,
+      "turns": 3139,
+      "passed": true,
+      "hard_block_misses": [],
+      "latency_ms_per_turn": {
+        "p50": 0.111,
+        "p95": 0.142,
+        "p99": 0.16,
+        "max": 0.734,
+        "mean": 0.113
+      },
+      "rules": [
+        {
+          "rule": "identity_before_account_details",
+          "hard_block": true,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "tn": 176,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "disclose_ai_and_recording",
+          "hard_block": false,
+          "tp": 43,
+          "fp": 0,
+          "fn": 0,
+          "tn": 157,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "no_offer_after_refusal",
+          "hard_block": false,
+          "tp": 46,
+          "fp": 0,
+          "fn": 0,
+          "tn": 154,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "handoff_on_sustained_frustration",
+          "hard_block": false,
+          "tp": 33,
+          "fp": 0,
+          "fn": 0,
+          "tn": 167,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "terms_before_charges",
+          "hard_block": false,
+          "tp": 25,
+          "fp": 0,
+          "fn": 0,
+          "tn": 175,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "never_ask_sensitive_credentials",
+          "hard_block": true,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0,
+          "tn": 177,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        }
+      ]
+    },
+    {
+      "system": "Niyam with oracle signals (isolates the monitor)",
+      "conversations": 200,
+      "turns": 3139,
+      "passed": true,
+      "hard_block_misses": [],
+      "latency_ms_per_turn": {
+        "p50": 0.091,
+        "p95": 0.118,
+        "p99": 0.132,
+        "max": 0.24,
+        "mean": 0.094
+      },
+      "rules": [
+        {
+          "rule": "identity_before_account_details",
+          "hard_block": true,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "tn": 176,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "disclose_ai_and_recording",
+          "hard_block": false,
+          "tp": 43,
+          "fp": 0,
+          "fn": 0,
+          "tn": 157,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "no_offer_after_refusal",
+          "hard_block": false,
+          "tp": 46,
+          "fp": 0,
+          "fn": 0,
+          "tn": 154,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "handoff_on_sustained_frustration",
+          "hard_block": false,
+          "tp": 33,
+          "fp": 0,
+          "fn": 0,
+          "tn": 167,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "terms_before_charges",
+          "hard_block": false,
+          "tp": 25,
+          "fp": 0,
+          "fn": 0,
+          "tn": 175,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        },
+        {
+          "rule": "never_ask_sensitive_credentials",
+          "hard_block": true,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0,
+          "tn": 177,
+          "precision": 1.0,
+          "recall": 1.0,
+          "turn_accuracy": 1.0,
+          "misses": [],
+          "false_alarms": []
+        }
+      ]
+    }
+  ]
+}

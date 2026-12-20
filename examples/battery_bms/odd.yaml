@@ -1,0 +1,106 @@
+# Operating domain for testing a BMS charge controller on an ECM cell model.
+# Every parameter instantiates an entry of the bundled battery ontology (ontology_ref), which
+# also says which input of the generated MATLAB model it drives (grounding.matlab_ecm).
+# Ranges are illustrative PLACEHOLDERS, not a qualified operating envelope.
+spec_version: 0.5.0
+name: battery-bms-charging
+version: 0.1.0
+description: >
+  An underwater vehicle's battery is charged while the vehicle's systems keep drawing a
+  hotel load. Covers ambient temperature, cooling faults, cell ageing and imbalance, load
+  shape, and the quality of the BMS's voltage and temperature measurements.
+ontology: battery
+
+parameters:
+  - name: ambient_temp_C
+    description: Air or water temperature around the battery enclosure.
+    category: environment
+    type: continuous
+    unit: degC
+    range: [-10, 40]
+    ontology_ref: ambient_temp_C
+    provenance: {source: human, approved: true}
+
+  - name: cooling_condition
+    description: State of the enclosure's heat path.
+    category: environment
+    type: categorical
+    values: [nominal, reduced, failed]
+    weights: [0.7, 0.2, 0.1]
+    ontology_ref: cooling_condition
+    provenance: {source: human, approved: true}
+
+  - name: initial_soc
+    description: State of charge when the charge session starts.
+    category: platform
+    type: continuous
+    range: [0.2, 0.8]
+    ontology_ref: initial_soc
+    provenance: {source: human, approved: true}
+
+  - name: state_of_health
+    description: Remaining capacity as a fraction of a new cell's.
+    category: platform
+    type: continuous
+    range: [0.7, 1.0]
+    ontology_ref: state_of_health
+    provenance: {source: human, approved: true}
+
+  - name: cell_resistance_spread
+    description: Extra resistance of the weakest cell, as a fraction.
+    category: platform
+    type: continuous
+    range: [0.0, 0.2]
+    ontology_ref: cell_resistance_spread
+    provenance: {source: human, approved: true}
+
+  - name: cell_capacity_spread
+    description: Capacity shortfall of the weakest cell, as a fraction.
+    category: platform
+    type: continuous
+    range: [0.0, 0.1]
+    ontology_ref: cell_capacity_spread
+    provenance: {source: human, approved: true}
+
+  - name: load_profile
+    description: Shape of the vehicle's hotel load during charging.
+    category: task
+    type: categorical
+    values: [constant, pulsed, dive_cycle]
+    ontology_ref: load_profile
+    provenance: {source: human, approved: true}
+
+  - name: c_rate_demand
+    description: Mean load current as a multiple of nominal capacity per hour.
+    category: task
+    type: continuous
+    unit: 1/h
+    range: [0.0, 0.35]
+    ontology_ref: c_rate_demand
+    provenance: {source: human, approved: true}
+
+  - name: sensor_voltage_noise_mV
+    description: Noise on the BMS's cell-voltage measurement.
+    category: sensors
+    type: continuous
+    unit: mV
+    range: [0.0, 20.0]
+    ontology_ref: sensor_voltage_noise_mV
+    provenance: {source: human, approved: true}
+
+  - name: sensor_temp_bias_C
+    description: Offset of the BMS's temperature measurement.
+    category: sensors
+    type: continuous
+    unit: degC
+    range: [-3.0, 3.0]
+    ontology_ref: sensor_temp_bias_C
+    provenance: {source: human, approved: true}
+
+  - name: sensor_dropout_rate
+    description: Probability a BMS sample is lost and the last value held.
+    category: faults
+    type: continuous
+    range: [0.0, 0.2]
+    ontology_ref: sensor_dropout_rate
+    provenance: {source: human, approved: true}

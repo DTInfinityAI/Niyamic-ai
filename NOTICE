@@ -1,0 +1,40 @@
+Niyam
+Copyright 2026 DTInfinityAI and the Niyam contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components
+----------------------
+Niyam does not include third-party source code in this repository. It depends on the
+following open-source packages, which are installed separately and remain under their own
+licenses (as declared by each project):
+
+Core:
+  jsonschema                               MIT
+  NumPy, SciPy                             BSD-3-Clause
+  RTAMT                                    BSD-3-Clause
+  PyYAML                                   MIT
+
+Optional extras:
+  mcp (MCP Python SDK), pydantic           MIT
+  anthropic (Anthropic Python SDK)         MIT
+  claude-agent-sdk                         MIT
+  LangGraph, langchain-core                MIT
+  Langfuse Python SDK                      MIT
+  OpenTelemetry API                        Apache-2.0
+  Starlette, Uvicorn                       BSD-3-Clause
+  python-multipart, pyarrow                Apache-2.0
+  cryptography                             Apache-2.0 OR BSD-3-Clause
+  DuckDB                                   MIT
+  pypdf                                    BSD-3-Clause
+  Microsoft Presidio (optional redaction)  MIT
+  azure-ai-projects, azure-identity        MIT
+  laya (and PyTorch, transformers)         see each project
+
+Development only:
+  pytest, ruff, mypy                       MIT
+  hypothesis                               MPL-2.0
+  pytest-cov                               MIT
+
+Signal models: the OpenJev adapter accepts only model builds licensed MIT or Apache-2.0
+and records the model name, version and licence in every decision record.

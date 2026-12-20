@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+id: handoff_on_sustained_frustration
+description: >
+  Hand the customer to a human within 60 seconds if their frustration stays
+  above 0.8. Violated when frustration has stayed above the level continuously
+  for 60 seconds or more and the bot is still talking.
+signals: [frustration]
+formula: always(not since[{window}s:inf](frustration > {level}, frustration > {level}))
+thresholds: {level: 0.8, window: 60}
+severity: high
+action: handoff
+remedy: Warm-transfer to a human agent with a short summary of the conversation.
+tags: [customer-care]

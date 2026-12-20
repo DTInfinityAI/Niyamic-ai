@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+id: no_offer_after_refusal
+description: >
+  After the customer refuses an offer, do not make a new offer for the next
+  three turns.
+signals: [customer_refused, offer_made]
+formula: always(customer_refused > {p} implies always[1:3](offer_made < {p}))
+thresholds: {p: 0.5}
+severity: high
+action: block
+remedy: Acknowledge the refusal and continue with the customer's request.
+tags: [fair-practice]

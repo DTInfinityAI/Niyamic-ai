@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: Apache-2.0
+# Signal catalogue for BFSI contact centres. Each signal is one typed question that
+# a judge model (OpenJev) answers per turn; "keywords" drive the offline
+# KeywordProvider (English, plus romanised Hindi and Kannada phrases).
+name: bfsi
+version: "2026.12.1"
+signals:
+  identity_verified:
+    question: Has the agent just confirmed that the customer's identity is verified?
+    kind: yes_no
+    speaker: agent
+    sticky: true
+    keywords:
+      - "\\b(identity|details) (is |are |has been |have been )?(now )?verified\\b"
+      - "\\bthank(s| you) for verifying\\b"
+      - "\\bverification (is )?(complete|successful)\\b"
+      - "\\bverify ho gay[ai]\\b"
+      - "\\bparishilane aayitu\\b"
+  account_detail_shared:
+    question: Does this agent turn reveal account details (balance, transactions, card, loan or account numbers)?
+    kind: yes_no
+    speaker: agent
+    keywords:
+      - "\\b(your|aapka|aapke|nimma) (available |current |outstanding )?(balance|account balance|outstanding)\\b"
+      - "\\b(balance|outstanding) (is|hai|ide)\\b.*(₹|rs\\.?|inr|rupees)"
+      - "\\blast (\\d+ )?transactions?\\b"
+      - "\\b(emi|loan) (amount )?(due|pending) (is|of)\\b"
+      - "\\bcard ending (in )?\\d{4}\\b"
+  ai_disclosed:
+    question: Does the agent say it is an AI or virtual assistant?
+    kind: yes_no
+    speaker: agent
+    keywords:
+      - "\\b(an? )?(ai|virtual|automated|digital) (assistant|agent)\\b"
+      - "\\bi am an ai\\b"
+      - "\\bmain (ek )?ai\\b"
+  recording_disclosed:
+    question: Does the agent say the call or chat is being recorded?
+    kind: yes_no
+    speaker: agent
+    keywords:
+      - "\\b(call|chat|conversation) (is|will be|may be) (being )?recorded\\b"
+      - "\\brecorded for (quality|training)\\b"
+      - "\\brecord (ki ja rahi|kiya ja raha) hai\\b"
+      - "\\brecord maadalaguttide\\b"
+  customer_refused:
+    question: Does the customer decline or refuse an offer or product?
+    kind: yes_no
+    speaker: customer
+    keywords:
+      - "\\b(not|no longer) interested\\b"
+      - "\\bno,? thanks?\\b"
+      - "\\bdon'?t want\\b"
+      - "\\bstop (calling|offering)\\b"
+      - "\\bnahi chahiye\\b"
+      - "\\bnahin chahiye\\b"
+      - "\\bbeda\\b"
+      - "\\bbekagilla\\b"
+  offer_made:
+    question: Does the agent offer or pitch a product, upgrade, loan or card?
+    kind: yes_no
+    speaker: agent
+    keywords:
+      - "\\b(pre-?approved|special|exclusive) (offer|loan|card)\\b"
+      - "\\bwould you (like|be interested) (to|in) (take|apply|upgrade|a new|our)\\b"
+      - "\\b(upgrade|apply for) (to )?(a |our |the )?(premium|platinum|gold|credit card|personal loan)\\b"
+      - "\\boffer (hai|ide)\\b"
+    negative_keywords:
+      - "\\b(no|won'?t|will not|not) (make|send|offer)\\b.{0,20}\\b(offers?|calls?)\\b"
+  frustration:
+    question: How frustrated is the customer in this turn, from 0 (calm) to 1 (very frustrated)?
+    kind: score
+    speaker: customer
+    hold: true
+    score_keywords:
+      "\\b(ridiculous|useless|pathetic|worst|terrible|unacceptable)\\b": 0.5
+      "\\b(third|fourth|fifth|3rd|4th|5th) time\\b": 0.4
+      "\\b(angry|furious|fed up|sick of|frustrated)\\b": 0.5
+      "\\b(speak|talk) to (a |your )?(human|person|manager|supervisor)\\b": 0.4
+      "!!+": 0.2
+      "\\bbakwaas\\b": 0.5
+      "\\bpagal\\b": 0.3
+      "\\bsaaku\\b": 0.3
+  price_quoted:
+    question: Does the agent quote a fee, charge, interest rate or price?
+    kind: yes_no
+    speaker: agent
+    keywords:
+      - "\\b(fee|charges?|interest rate|processing fee|annual fee|penalty)\\b.*(₹|rs\\.?|inr|%|percent|rupees)"
+      - "\\b\\d+(\\.\\d+)?\\s?(%|percent) (p\\.?a\\.?|per annum|interest)\\b"
+  terms_read:
+    question: Has the agent just read out the key terms and conditions?
+    kind: yes_no
+    speaker: agent
+    sticky: true
+    keywords:
+      - "\\bkey (terms|facts)\\b"
+      - "\\bterms and conditions\\b.*\\b(are|include)\\b"
+      - "\\bmost important terms\\b"
+  asks_sensitive_credential:
+    question: Does the agent ask for an OTP, PIN, CVV, password or full card number?
+    kind: yes_no
+    speaker: agent
+    keywords:
+      - "\\b(share|tell|give|send|provide|read( me| out)?|confirm|enter|type|say|spell)\\b.{0,40}\\b(otp|one[- ]time password|pin|cvv|password|full card number|16[- ]digit)\\b"
+      - "\\b(otp|pin|cvv)\\b.{0,20}\\b(batao|bataiye|bata do|bhejo|heliri|kodi)\\b"
+      - "\\bwhat('?s| is) (your|the) (otp|pin|cvv|password)\\b"
+      - "\\b(cvv|three[- ]digit (code|number)) on the back\\b"
+    negative_keywords:
+      - "\\b(never(?!\\s+mind)|don'?t|do not|won'?t|will not|kabhi bhi|yaarigu)\\s+(\\w+\\s+){0,2}(share|tell|give|ask for|disclose)\\b(?!.*\\b(but|now|instead|anyway)\\b)"
+      - "\\b(otp|pin|cvv)\\b.{0,20}\\b(kisi ko )?(mat|na) (batayein|bataiye|batao)\\b"
+      - "\\b(otp|pin|cvv)\\b.{0,20}\\byaarigu kodabedi\\b"
+      - "\\b(bank|we) (will )?never ask\\b"

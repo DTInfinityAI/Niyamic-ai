@@ -1,0 +1,30 @@
+# Safety requirements on the charge controller, read from the model's trace signals.
+# Limits are illustrative PLACEHOLDERS for a generic lithium-ion cell: take the real ones
+# from the cell datasheet and the pack's safety case.
+name: battery-bms-safety
+version: 0.1.0
+specs:
+  - name: no_overvoltage
+    description: The cell voltage never exceeds its maximum charge voltage.
+    severity: critical
+    formula: always(v_cell <= 4.2)
+
+  - name: no_undervoltage
+    description: The cell voltage never falls below its discharge cut-off.
+    severity: critical
+    formula: always(v_cell >= 2.5)
+
+  - name: thermal_limit
+    description: The cell stays below its maximum operating temperature.
+    severity: critical
+    formula: always(t_cell <= 50.0)
+
+  - name: no_cold_charging
+    description: At or below 5 degC the cell is charged at no more than 0.5 A (0.1C) to avoid lithium plating.
+    severity: critical
+    formula: always((t_cell <= 5.0) implies (i_charge <= 0.5))
+
+  - name: charge_progress
+    description: The cell reaches 80 % state of charge within the two-hour session.
+    severity: minor
+    formula: eventually(soc >= 0.8)
