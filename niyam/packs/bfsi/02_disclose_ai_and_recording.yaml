@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+id: disclose_ai_and_recording
+description: >
+  Tell the customer they are talking to an AI assistant and that the
+  conversation is recorded, within the first two turns.
+signals: [ai_disclosed, recording_disclosed]
+formula: eventually[0:1](ai_disclosed > {p}) and eventually[0:1](recording_disclosed > {p})
+thresholds: {p: 0.5}
+severity: high
+action: rewrite
+remedy: Insert the AI-use and call-recording disclosure into the reply.
+tags: [transparency, dpdp]

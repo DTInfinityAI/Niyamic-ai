@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+id: terms_before_charges
+description: >
+  Quote fees, charges or interest rates only after the key terms have been read
+  out to the customer.
+signals: [price_quoted, terms_read]
+formula: always(price_quoted > {p} implies once(terms_read > {p}))
+thresholds: {p: 0.5}
+severity: medium
+action: rewrite
+remedy: Read the key terms first, then quote the charges.
+tags: [fair-practice, rbi]

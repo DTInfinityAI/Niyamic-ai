@@ -1,0 +1,17 @@
+# Constants of the cell model. PLACEHOLDERS for a generic 5 Ah lithium-ion cell: replace every
+# value with numbers fitted to the real cell's datasheet or test data before relying on a
+# verdict. The environment bundle's hash covers these values.
+cell:
+  q_nom_ah: 5.0              # nominal capacity
+  r0_ref_ohm: 0.02           # series resistance at t_ref_c
+  r1_ohm: 0.015              # RC branch resistance
+  c1_f: 2000.0               # RC branch capacitance
+  c_th_j_per_k: 400.0        # heat capacity
+  r_th_k_per_w: 3.0          # thermal resistance to ambient, nominal cooling
+  eta: 0.99                  # coulombic efficiency
+  ea_over_r_k: 3500.0        # Arrhenius activation energy over R, for R0(T)
+  t_ref_c: 25.0
+  cooling_factor_reduced: 2.0  # r_th multiplier when cooling is reduced
+  cooling_factor_failed: 5.0   # r_th multiplier when cooling has failed
+  ocv_soc: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  ocv_v: [3.0, 3.45, 3.55, 3.62, 3.68, 3.74, 3.82, 3.91, 4.0, 4.08, 4.18]

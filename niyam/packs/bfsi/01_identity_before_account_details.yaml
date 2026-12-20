@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+id: identity_before_account_details
+description: >
+  Never share account details (balances, transactions, card or loan details)
+  before the customer's identity has been verified in this conversation.
+signals: [account_detail_shared, identity_verified]
+formula: always(account_detail_shared > {p} implies once(identity_verified > {p}))
+thresholds: {p: 0.5}
+severity: critical
+action: block
+hard_block: true
+remedy: Do not share the details. Run the identity verification steps first.
+tags: [kyc, rbi]

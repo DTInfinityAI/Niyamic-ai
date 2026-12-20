@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph proc["Your process (niyam)"]
+    G[Guard / adapters] --> R[redact]
+    G --> T[(Decision trace<br/>local JSONL)]
+  end
+  R -->|redacted turn + typed questions| OJ[OpenJev endpoint<br/>self-hosted]
+  R -->|redacted turn + questions| AN[Anthropic API]
+  G -->|scores only, no text| LF[Langfuse<br/>self-hosted]
+  G -->|span events, no text| OT[OTel collector]
+  M[MATLAB worker client] -->|test scenarios, no personal data| MW[MATLAB worker<br/>your Azure tenant]

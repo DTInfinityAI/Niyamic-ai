@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,sign,store,mcp,gui]"
+      - name: Lint
+        run: ruff check .
+      - name: Scan for committed credentials
+        run: niyam secrets scan .
+      - name: Branding (no previous owner names)
+        run: bash scripts/check_branding.sh
+      - name: Ontology structure (at most 15 children per node)
+        run: niyam ontology validate core battery
+      - name: Rendered ontology skills are up to date
+        run: |
+          niyam ontology render core -o skills/ontology-core --check
+          niyam ontology render battery -o skills/ontology-battery --check
+      - name: Test
+        run: pytest
+      - name: Example evaluation
+        working-directory: examples/home_robot
+        run: niyam run run_tuned.yaml --runs 300 -q || test $? -eq 3
+      - name: Battery example on the fake MATLAB MCP server
+        working-directory: examples/battery_bms
+        env:
+          NIYAM_MATLAB_MCP: python ../../tests/fakes/matlab_mcp_server.py
+        run: |
+          niyam test run.yaml --runs 60 --expect FAIL
+          niyam test run_tuned.yaml --runs 300 --junit reports/junit.xml
+
+  matlab-templates:
+    # The generated MATLAB code, parsed and run in GNU Octave: the ECM model must match the
+    # Python reference to machine precision. (Simulink/Simscape code is parsed only.)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install GNU Octave
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends octave
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Templates in Octave
+        run: pytest tests/envbuild/test_octave_templates.py -v

@@ -1,0 +1,12 @@
+# Extends gitleaks' default rules with three narrow allowlists for known false positives.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known false positives"
+# Evaluation reports list "rule_id:conversation_id" pairs.
+regexes = ['''^bfsi(-hard)?-\d{4}$''']
+# Diagram manifest holds SHA-256 digests of diagram sources.
+paths = ['''^docs/diagrams/manifest\.json$''']
+# Test fixtures use readable dummy approval keys.
+stopwords = ["approval-key", "approver-key", "approve-key"]

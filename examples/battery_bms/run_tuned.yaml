@@ -1,0 +1,24 @@
+# The tuned charge controller on the generated MATLAB cell model. Expected verdict: PASS.
+# Needs the MATLAB MCP server: set NIYAM_MATLAB_MCP to its command line (see README.md).
+name: battery_bms_tuned
+policy_name: bms-charge-controller
+policy_version: 1.1.0
+odd: odd.yaml
+specs: specs.yaml
+policy:
+  factory: policy:tuned
+backend:
+  type: matlab_mcp
+  options:
+    build: {cell: cell.yaml, model: ecm_thevenin, dt_s: 10.0, horizon_s: 7200.0}
+    batch_size: 50
+sampler: stratified
+runs: 300
+seed: 11
+batch_size: 100
+verdict:
+  max_failure_prob: 0.05
+  confidence: 0.95
+  fail_on: [critical, major]  # charge_progress is "minor": reported, not part of the verdict
+keep_traces: failures
+output: reports/battery_bms_tuned.report.json

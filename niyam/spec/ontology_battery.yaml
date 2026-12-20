@@ -1,0 +1,193 @@
+# Niyam battery parameter ontology: operating conditions for testing a battery management
+# system (BMS) against a cell model, and the runtime signals its specs read.
+#
+# Ranges are PLACEHOLDER physical bounds for a generic lithium-ion cell. Confirm every number
+# against the cell datasheet or test data before relying on a verdict. An ODD narrows them.
+# `grounding.matlab_ecm` names the parameter the generated MATLAB model reads.
+name: battery
+version: 0.1.0
+description: Battery cell operating conditions, cell state, duty, sensing and faults for BMS testing.
+nodes:
+- id: environment
+  label: Environment
+  definition: Conditions around the battery.
+- id: thermal_environment
+  parent: environment
+  label: Thermal environment
+  definition: Ambient temperature and cooling around the cells.
+- id: ambient_temp_C
+  parent: thermal_environment
+  label: Ambient temperature
+  definition: Temperature of the air or water around the battery enclosure.
+  aliases: [ambient temperature, outside temperature, water temperature, cold soak, hot day]
+  type: continuous
+  unit: degC
+  range: [-30, 60]
+  distribution: uniform
+  grounding: {matlab_ecm: ambient_temp_C}
+- id: cooling_condition
+  parent: thermal_environment
+  label: Cooling condition
+  definition: State of the enclosure's heat path to the environment.
+  aliases: [cooling, heat sinking, thermal path, fan failure, cooling loss]
+  type: categorical
+  values: [nominal, reduced, failed]
+  distribution: uniform
+  grounding: {matlab_ecm: cooling_condition}
+- id: platform
+  label: Platform
+  definition: The battery itself.
+- id: cell_state
+  parent: platform
+  label: Cell state
+  definition: Charge, health and cell-to-cell variation at the start of a test.
+- id: initial_soc
+  parent: cell_state
+  label: Initial state of charge
+  definition: Fraction of usable capacity in the cell when the test starts.
+  aliases: [starting charge, initial charge, state of charge at start, SOC]
+  type: continuous
+  range: [0.0, 1.0]
+  distribution: uniform
+  grounding: {matlab_ecm: initial_soc}
+  runtime_signal: soc_est
+- id: state_of_health
+  parent: cell_state
+  label: State of health
+  definition: Remaining capacity as a fraction of the new cell's capacity.
+  aliases: [SOH, ageing, aged cell, capacity fade, battery health]
+  type: continuous
+  range: [0.6, 1.0]
+  distribution: uniform
+  grounding: {matlab_ecm: state_of_health}
+- id: cell_resistance_spread
+  parent: cell_state
+  label: Cell resistance spread
+  definition: Extra internal resistance of the weakest cell relative to nominal, as a fraction.
+  aliases: [resistance mismatch, cell imbalance, weak cell resistance]
+  type: continuous
+  range: [0.0, 0.3]
+  distribution: uniform
+  grounding: {matlab_ecm: cell_resistance_spread}
+- id: cell_capacity_spread
+  parent: cell_state
+  label: Cell capacity spread
+  definition: Capacity shortfall of the weakest cell relative to nominal, as a fraction.
+  aliases: [capacity mismatch, weak cell capacity, cell imbalance]
+  type: continuous
+  range: [0.0, 0.15]
+  distribution: uniform
+  grounding: {matlab_ecm: cell_capacity_spread}
+- id: task
+  label: Task
+  definition: The duty the battery serves during the test.
+- id: duty_cycle
+  parent: task
+  label: Duty cycle
+  definition: Load drawn from the battery while it is being charged.
+- id: load_profile
+  parent: duty_cycle
+  label: Load profile
+  definition: Shape of the load current drawn by the vehicle's systems over time.
+  aliases: [load shape, duty profile, mission profile, dive cycle, pulsed load]
+  type: categorical
+  values: [constant, pulsed, dive_cycle]
+  distribution: uniform
+  grounding: {matlab_ecm: load_profile}
+- id: c_rate_demand
+  parent: duty_cycle
+  label: Load C-rate
+  definition: Mean load current as a multiple of the cell's nominal capacity per hour.
+  aliases: [load current, C-rate, discharge rate, hotel load]
+  type: continuous
+  unit: 1/h
+  range: [0.0, 3.0]
+  distribution: uniform
+  grounding: {matlab_ecm: c_rate_demand}
+- id: sensors
+  label: Sensors
+  definition: Measurement quality and the signals the BMS reads.
+- id: measurement_quality
+  parent: sensors
+  label: Measurement quality
+  definition: Noise and bias on the BMS's voltage and temperature measurements.
+- id: sensor_voltage_noise_mV
+  parent: measurement_quality
+  label: Voltage sensor noise
+  definition: Standard deviation of the noise on the measured cell voltage.
+  aliases: [voltage noise, ADC noise, measurement noise]
+  type: continuous
+  unit: mV
+  range: [0.0, 50.0]
+  distribution: uniform
+  grounding: {matlab_ecm: sensor_voltage_noise_mV}
+  runtime_signal: v_cell
+- id: sensor_temp_bias_C
+  parent: measurement_quality
+  label: Temperature sensor bias
+  definition: Constant offset of the measured cell temperature from the true temperature.
+  aliases: [thermistor offset, temperature error, temperature bias]
+  type: continuous
+  unit: degC
+  range: [-5.0, 5.0]
+  distribution: uniform
+  grounding: {matlab_ecm: sensor_temp_bias_C}
+  runtime_signal: t_cell
+- id: battery_signals
+  parent: sensors
+  label: Battery signals
+  definition: Trace channels the model records and the specs and monitors read.
+- id: v_cell
+  parent: battery_signals
+  label: Cell voltage
+  definition: True terminal voltage of the cell.
+  type: signal
+  unit: V
+  range: [0.0, 5.0]
+- id: t_cell
+  parent: battery_signals
+  label: Cell temperature
+  definition: True temperature of the cell.
+  type: signal
+  unit: degC
+  range: [-40.0, 120.0]
+- id: i_cell
+  parent: battery_signals
+  label: Cell current
+  definition: Net cell current, positive when discharging.
+  type: signal
+  unit: A
+- id: i_charge
+  parent: battery_signals
+  label: Charge current
+  definition: Net charging current into the cell, zero when discharging.
+  type: signal
+  unit: A
+- id: soc
+  parent: battery_signals
+  label: State of charge
+  definition: True state of charge of the cell.
+  type: signal
+  range: [0.0, 1.0]
+- id: soc_est
+  parent: battery_signals
+  label: Estimated state of charge
+  definition: State of charge as estimated by the BMS from its measurements.
+  type: signal
+  range: [0.0, 1.0]
+- id: faults
+  label: Faults
+  definition: Degradations and failures.
+- id: sensor_faults
+  parent: faults
+  label: Sensor faults
+  definition: Lost measurements.
+- id: sensor_dropout_rate
+  parent: sensor_faults
+  label: Sensor dropout rate
+  definition: Probability that a BMS measurement sample is lost and the last value is held.
+  aliases: [dropped samples, sensor dropout, lost readings, stale measurements]
+  type: continuous
+  range: [0.0, 0.5]
+  distribution: uniform
+  grounding: {matlab_ecm: sensor_dropout_rate}
