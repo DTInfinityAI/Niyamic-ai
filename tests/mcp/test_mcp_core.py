@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+from contextlib import contextmanager
 
 import pytest
 import yaml
@@ -103,6 +104,25 @@ def test_job_errors_are_redacted(tmp_path, monkeypatch):
     JobRunner(store, handler).run_one(store.claim())
     failed = store.get(job.id)
     assert failed.state == "failed" and secret not in failed.error and "REDACTED" in failed.error
+
+
+def test_create_reports_queued_even_if_a_runner_claims_the_job_at_once(tmp_path, monkeypatch):
+    """A runner may claim a job the moment it is committed; create() still reports "queued"."""
+    store = JobStore(tmp_path / "jobs.sqlite")
+    original, claimed = store._conn, [False]
+
+    @contextmanager
+    def conn_then_claim():
+        with original() as db:
+            yield db
+        if not claimed[0]:  # as soon as the lock is released, a runner takes the job
+            claimed[0] = True
+            store.claim()
+
+    monkeypatch.setattr(store, "_conn", conn_then_claim)
+    job = store.create("run", {}, "h")
+    assert job.state == "queued"
+    assert store.get(job.id).state == "running"
 
 
 def test_concurrency_limit(tmp_path):

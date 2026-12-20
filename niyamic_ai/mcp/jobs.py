@@ -131,11 +131,14 @@ class JobStore:
     def create(self, kind: str, inputs: dict[str, Any], inputs_sha256: str,
                total: int = 0) -> Job:
         job_id = uuid.uuid4().hex[:16]
+        # Read the row back under the same lock: a runner could otherwise claim the job
+        # between the insert and the read, and the caller would see it as "running".
         with self._conn() as db:
             db.execute("INSERT INTO jobs (id, kind, inputs, inputs_sha256, state, created, total)"
                        " VALUES (?, ?, ?, ?, 'queued', ?, ?)",
                        (job_id, kind, json.dumps(inputs), inputs_sha256, time.time(), total))
-        return self.get(job_id)
+            row = db.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        return self._job(row)
 
     def get(self, job_id: str) -> Job:
         with self._conn() as db:

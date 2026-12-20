@@ -12,6 +12,11 @@ All notable changes to Niyamic-ai are listed here. The format follows
   which Python 3.13 removed. `niyamic_ai/_rtamt.py` provides that module before RTAMT is
   imported; on Python 3.10 to 3.12 nothing changes. CI now runs on 3.10 to 3.14.
 
+### Fixed
+
+- `niyamic_ai_run` could report a new job as `running` instead of `queued`: the job store read
+  the job back after releasing its lock, so a runner could claim it in between.
+
 ### Changed
 
 - Package description now covers every kind of agent: "Temporal guardrails for AI agents:
