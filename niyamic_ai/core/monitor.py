@@ -154,6 +154,10 @@ class OnlineMonitor:
         self._partial: dict[tuple[int, int], tuple[int, float, float]] = {}
         self._prefix: dict[tuple[int, str], list[Interval]] = {}
         self._scratch: dict | None = None  # set while peeking
+        # Caches are keyed by id(node), so every tree evaluated here is kept alive: a tree
+        # freed after an interval() call could give its id to a different formula.
+        self._adhoc: dict[str, Node] = {}
+        self._pinned: dict[int, Node] = {}
 
     # ----- public API -------------------------------------------------------------
 
@@ -207,7 +211,12 @@ class OnlineMonitor:
 
     def interval(self, formula: str | Node, i: int = 0) -> Interval:
         """Robustness interval of any formula at turn ``i`` on the current trace."""
-        node = parse(formula) if isinstance(formula, str) else formula
+        if isinstance(formula, str):
+            node = self._adhoc.get(formula)
+            if node is None:
+                node = self._adhoc[formula] = parse(formula)
+        else:
+            node = self._pinned.setdefault(id(formula), formula)
         return self._eval(node, i)
 
     # ----- internals --------------------------------------------------------------

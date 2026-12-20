@@ -386,3 +386,20 @@ def test_unbounded_since_does_not_rescan_history():
         return calls
 
     assert evals_for_last_turns(2000) <= 2 * evals_for_last_turns(200)
+
+
+def test_interval_with_fresh_formulas_never_reuses_another_formulas_cache():
+    # interval() parses each string; a parsed tree dropped after the call can free its id for
+    # a different formula, which must not inherit the old formula's cached value.
+    m = OnlineMonitor({"f": "x > 0.5"})
+    for x in (1, 0, 0, 1, 0):
+        m.push({"x": x})
+    formulas = ["once[1:2](x > 0.5)", "historically[1:2](x > 0.5)", "x > 0.5",
+                "once[0:4](x > 0.5)", "historically[0:1](x > 0.5)", "not (x > 0.5)"]
+    for _ in range(200):
+        for f in formulas:
+            for i in range(5):
+                fresh = OnlineMonitor({"f": "x > 0.5"})
+                for x in (1, 0, 0, 1, 0):
+                    fresh.push({"x": x})
+                assert m.interval(f, i) == fresh.interval(f, i), (f, i)

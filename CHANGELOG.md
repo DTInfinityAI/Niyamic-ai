@@ -6,6 +6,12 @@ All notable changes to Niyamic-ai are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `OnlineMonitor.interval()` could return another formula's cached value: caches are keyed
+  by node identity, and a formula parsed for one call could be freed and its identity reused.
+  The monitor now keeps every formula it has evaluated alive.
+
 ### Changed
 
 - **Project named Niyamic-ai**: package `niyamic-ai`, PyPI distribution `niyamic-ai`, commands
