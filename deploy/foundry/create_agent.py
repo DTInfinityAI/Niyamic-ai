@@ -10,9 +10,9 @@
         --connection <project-connection-id-holding-the-niyamic-ai-auth>
 
 The agent can call the Niyamic-ai MCP server only. State-changing tools that start work or change
-what is approved (niyamic_ai_run, niyamic_ai_build_environment, niyamic_ai_approve_odd) need a human to
-approve every call in Foundry. The MATLAB MCP server is never given to the agent: Niyamic-ai calls
-it from the VM.
+what is approved (niyamic_ai_run, niyamic_ai_build_environment, niyamic_ai_approve_odd) need a
+human to approve every call in Foundry. The MATLAB MCP server is never given to the agent:
+Niyamic-ai calls it from the VM.
 
 Credentials: Azure sign-in comes from DefaultAzureCredential. The Niyamic-ai server's credential is
 kept in a Foundry project connection (``--connection``), not in this script, its arguments,
@@ -24,9 +24,10 @@ import argparse
 import sys
 from pathlib import Path
 
-TOOLS = ["niyamic_ai_ontology_resolve", "niyamic_ai_author_odd", "niyamic_ai_validate", "niyamic_ai_approve_odd",
-         "niyamic_ai_build_environment", "niyamic_ai_run", "niyamic_ai_job_status", "niyamic_ai_job_result",
-         "niyamic_ai_test_report", "niyamic_ai_verify_report", "niyamic_ai_plan"]
+TOOLS = ["niyamic_ai_ontology_resolve", "niyamic_ai_author_odd", "niyamic_ai_validate",
+         "niyamic_ai_approve_odd", "niyamic_ai_build_environment", "niyamic_ai_run",
+         "niyamic_ai_job_status", "niyamic_ai_job_result", "niyamic_ai_test_report",
+         "niyamic_ai_verify_report", "niyamic_ai_plan"]
 NEEDS_APPROVAL = ["niyamic_ai_run", "niyamic_ai_build_environment", "niyamic_ai_approve_odd"]
 
 INSTRUCTIONS = """\
@@ -35,8 +36,8 @@ You help engineers test control policies with Niyamic-ai. Follow docs/agent-play
   tools did not return; a FAIL or INCONCLUSIVE is not a pass.
 - You cannot approve ODDs. Ask a human to run `niyamic-ai approve ODD_ID` and give you the token.
 - Run only policies listed in niyamic-ai://policies.
-- Size runs with niyamic_ai_plan before niyamic_ai_run. Poll niyamic_ai_job_status; do not resubmit a job
-  that is still running.
+- Size runs with niyamic_ai_plan before niyamic_ai_run. Poll niyamic_ai_job_status; do not
+  resubmit a job that is still running.
 - Always cite the report digest, the failure-probability bounds, and the ODD the verdict holds
   in. Say that model constants marked as placeholders limit what the verdict means."""
 

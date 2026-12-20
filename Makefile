@@ -7,7 +7,7 @@ SRC = niyamic_ai tests examples/callcentre_bfsi examples/langgraph_agent scripts
 check: lint type test audit secrets arch
 
 lint:
-	$(PY) -m ruff check niyamic_ai tests examples/callcentre_bfsi examples/langgraph_agent
+	$(PY) -m ruff check .
 
 type:
 	$(PY) -m mypy --ignore-missing-imports --follow-imports=silent niyamic_ai/core niyamic_ai/rules niyamic_ai/signals niyamic_ai/redact niyamic_ai/trace niyamic_ai/guard.py niyamic_ai/exporters niyamic_ai/adapters niyamic_ai/evaluation.py
