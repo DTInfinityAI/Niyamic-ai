@@ -4,8 +4,8 @@ import json
 import numpy as np
 import pytest
 
-from niyam.odd import satisfies
-from niyam.sampler import (
+from niyamic_ai.odd import satisfies
+from niyamic_ai.sampler import (
     ImportanceSampler,
     LogReplaySampler,
     MonteCarloSampler,
@@ -38,7 +38,7 @@ def test_ids_and_seeds_continue_across_batches(odd):
 
 def test_stratified_hits_every_stratum(odd_doc):
     odd_doc["constraints"] = []
-    from niyam.odd import validate_odd
+    from niyamic_ai.odd import validate_odd
 
     odd = validate_odd(odd_doc)
     n = 20
@@ -49,7 +49,7 @@ def test_stratified_hits_every_stratum(odd_doc):
 
 
 def test_infeasible_constraints_raise(odd_doc):
-    from niyam.odd import validate_odd
+    from niyamic_ai.odd import validate_odd
 
     odd_doc["constraints"] = ["lighting < 0"]
     with pytest.raises(SamplingError):

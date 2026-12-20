@@ -17,7 +17,7 @@ CLIENT = re.compile(
 def test_every_outbound_client_is_documented():
     doc = (ROOT / "docs" / "DATA_FLOWS.md").read_text(encoding="utf-8")
     missing = []
-    for base in ("niyam", "deploy", "scripts"):
+    for base in ("niyamic_ai", "deploy", "scripts"):
         for f in sorted((ROOT / base).rglob("*.py")):
             rel = f.relative_to(ROOT).as_posix()
             if CLIENT.search(f.read_text(encoding="utf-8")) and f"`{rel}`" not in doc:
@@ -27,5 +27,5 @@ def test_every_outbound_client_is_documented():
 
 def test_documented_files_exist():
     doc = (ROOT / "docs" / "DATA_FLOWS.md").read_text(encoding="utf-8")
-    for rel in re.findall(r"`((?:niyam|deploy|scripts)/[\w/.-]+\.py)`", doc):
+    for rel in re.findall(r"`((?:niyamic_ai|deploy|scripts)/[\w/.-]+\.py)`", doc):
         assert (ROOT / rel).exists(), rel

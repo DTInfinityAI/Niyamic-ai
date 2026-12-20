@@ -2,7 +2,7 @@ flowchart TD
     subgraph build ["Build the scene"]
         direction LR
         sampler["Sampled scenario<br/>room_type, clutter, lighting, ..."] --> prompt["1. Prompt writer<br/>Claude (ANTHROPIC_API_KEY)<br/>or a template"]
-        prompt --> cache{"Scene in<br/>.niyam/scenesmith/?"}
+        prompt --> cache{"Scene in<br/>.niyamic-ai/scenesmith/?"}
         cache -->|"no"| generate["2. SceneSmith main.py<br/>generates it<br/>own .venv, OPENAI_API_KEY"]
         cache -->|"yes"| scene["Scene<br/>.dmd.yaml + object state"]
         generate --> scene

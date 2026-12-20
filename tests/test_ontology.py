@@ -5,18 +5,18 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from niyam.cli import main
-from niyam.odd import ODDValidationError, check_odd, load_odd, save_odd
-from niyam.odd.authoring import draft_odd, parameter_from_entry
-from niyam.odd.model import Parameter
-from niyam.odd.ontology import (
+from niyamic_ai.cli import main
+from niyamic_ai.odd import ODDValidationError, check_odd, load_odd, save_odd
+from niyamic_ai.odd.authoring import draft_odd, parameter_from_entry
+from niyamic_ai.odd.model import Parameter
+from niyamic_ai.odd.ontology import (
     Ontology,
     OntologyEntry,
     OntologyError,
     load_ontology,
     save_ontology,
 )
-from niyam.odd.resolve import (
+from niyamic_ai.odd.resolve import (
     Candidate,
     ExactResolver,
     LayaResolver,
@@ -24,8 +24,8 @@ from niyam.odd.resolve import (
     Resolver,
     make_resolver,
 )
-from niyam.odd.shortlist import HashingEmbedder, Shortlister
-from niyam.odd.skill import render_skill, skill_sha256
+from niyamic_ai.odd.shortlist import HashingEmbedder, Shortlister
+from niyamic_ai.odd.skill import render_skill, skill_sha256
 
 
 def response(data, stop_reason="end_turn"):
@@ -180,7 +180,7 @@ def test_laya_resolver_needs_laya(monkeypatch):
         return real_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", no_laya)
-    with pytest.raises(ImportError, match=r"niyam\[laya\]"):
+    with pytest.raises(ImportError, match=r"niyamic-ai\[laya\]"):
         LayaResolver()
 
 
@@ -203,7 +203,7 @@ def test_make_resolver(tmp_path, monkeypatch):
     assert isinstance(make_resolver("exact"), ExactResolver)
     assert make_resolver("exact", min_probability=0.7).min_probability == 0.7
     (tmp_path / "myres.py").write_text(
-        "from niyam.odd.resolve import Resolver\n\n"
+        "from niyamic_ai.odd.resolve import Resolver\n\n"
         "class AlwaysNone(Resolver):\n"
         "    name = 'always-none'\n\n"
         "    def resolve(self, candidate, options, context):\n"
@@ -331,8 +331,8 @@ def test_cli_ontology_add(tmp_path, capsys):
 
 def test_cli_author_prints_resolutions(tmp_path, capsys, monkeypatch):
     client = FakeClient(response(EXTRACTION), response(NEW_ENTRIES))
-    monkeypatch.setattr("niyam.odd.authoring.claude_client", lambda: client)
-    monkeypatch.setattr("niyam.odd.resolve.LayaResolver.__init__",
+    monkeypatch.setattr("niyamic_ai.odd.authoring.claude_client", lambda: client)
+    monkeypatch.setattr("niyamic_ai.odd.resolve.LayaResolver.__init__",
                         lambda self, min_probability=0.5, **kw: (
                             Resolver.__init__(self, min_probability),
                             setattr(self, "checkpoint", None),

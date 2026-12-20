@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-from niyam.core.formula import (
+from niyamic_ai.core.formula import (
     Abs,
     And,
     Arith,

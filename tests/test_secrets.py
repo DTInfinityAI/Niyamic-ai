@@ -6,9 +6,9 @@ import pickle
 
 import pytest
 
-from niyam import secrets as S
-from niyam.cli import main
-from niyam.ledger import build_report
+from niyamic_ai import secrets as S
+from niyamic_ai.cli import main
+from niyamic_ai.ledger import build_report
 
 # Built at runtime so the repository never contains a credential-shaped literal.
 FAKE_ANTHROPIC = "sk-ant-" + "api03-" + "A1b2C3d4" * 6
@@ -17,10 +17,10 @@ FAKE_OPENAI = "sk-" + "proj-" + "Z9y8X7w6" * 5
 
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch, tmp_path):
-    for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "NIYAM_FINGERPRINT_KEY",
-                 "NIYAM_SIGNING_KEY"):
+    for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "NIYAMIC_AI_FINGERPRINT_KEY",
+                 "NIYAMIC_AI_SIGNING_KEY"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("NIYAM_SECRETS_FILE", str(tmp_path / "secrets.env"))
+    monkeypatch.setenv("NIYAMIC_AI_SECRETS_FILE", str(tmp_path / "secrets.env"))
     return tmp_path
 
 
@@ -67,12 +67,12 @@ def test_fingerprints(monkeypatch):
     assert sha.startswith("sha256:") and len(sha) == len("sha256:") + 16
     assert sha == S.fingerprint(FAKE_OPENAI, "sha256")
     assert S.fingerprint(FAKE_OPENAI, "none") is None
-    with pytest.raises(S.SecretError, match="NIYAM_FINGERPRINT_KEY"):
+    with pytest.raises(S.SecretError, match="NIYAMIC_AI_FINGERPRINT_KEY"):
         S.fingerprint(FAKE_OPENAI, "hmac")
     a = S.fingerprint(FAKE_OPENAI, "hmac", key="org-key-1")
     assert a.startswith("hmac-sha256:") and a != S.fingerprint(FAKE_OPENAI, "hmac", key="k2")
     monkeypatch.setenv("OPENAI_API_KEY", FAKE_OPENAI)
-    monkeypatch.setenv("NIYAM_FINGERPRINT_KEY", "org-key-1")
+    monkeypatch.setenv("NIYAMIC_AI_FINGERPRINT_KEY", "org-key-1")
     assert S.get_secret("OPENAI_API_KEY").fingerprint("hmac") == a
     info = S.describe_secrets(["OPENAI_API_KEY", "GOOGLE_API_KEY"], "hmac")
     assert info == {"GOOGLE_API_KEY": {"set": False},
@@ -113,7 +113,7 @@ def test_subprocess_env_is_minimal(monkeypatch):
 
 
 def test_logging_filter(caplog):
-    log = logging.getLogger("niyam.test")
+    log = logging.getLogger("niyamic_ai.test")
     log.addFilter(S.RedactingFilter())
     with caplog.at_level(logging.INFO):
         log.info("calling API with %s", FAKE_ANTHROPIC)
@@ -125,7 +125,7 @@ def test_reports_are_scrubbed():
                           runs=[{"error": f"401 for {FAKE_ANTHROPIC}"}], results={})
     text = json.dumps(report)
     assert FAKE_OPENAI not in text and FAKE_ANTHROPIC not in text
-    from niyam.ledger import verify_report
+    from niyamic_ai.ledger import verify_report
 
     assert verify_report(report)["digest_ok"]
 
@@ -156,11 +156,11 @@ def test_signing_key_from_secrets_file(isolated, capsys):
     from conftest import EXAMPLES
 
     path = isolated / "secrets.env"
-    path.write_text("NIYAM_SIGNING_KEY=team-signing-secret-1234\n")
+    path.write_text("NIYAMIC_AI_SIGNING_KEY=team-signing-secret-1234\n")
     os.chmod(path, 0o600)
     report = isolated / "r.report.json"
     code = main(["run", str(EXAMPLES / "home_robot" / "run_tuned.yaml"), "--runs", "20",
                  "-o", str(report), "--sign", "hmac", "-q"])
     assert code in (0, 1, 3)
-    assert main(["verify", str(report), "--key-env", "NIYAM_SIGNING_KEY"]) == 0
+    assert main(["verify", str(report), "--key-env", "NIYAMIC_AI_SIGNING_KEY"]) == 0
     assert "team-signing-secret-1234" not in report.read_text()

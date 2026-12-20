@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 import pytest
 
-from niyam.odd import validate_odd
-from niyam.verdict import (
+from niyamic_ai.odd import validate_odd
+from niyamic_ai.verdict import (
     Status,
     VerdictConfig,
     clopper_pearson,

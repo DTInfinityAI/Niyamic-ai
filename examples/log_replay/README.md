@@ -5,7 +5,7 @@ conditions a run was recorded under (`params`) and its signals (`trace`). The re
 backend scores each trace against the home-robot specs without re-running a policy.
 
 ```bash
-niyam run run.yaml
+niyamic-ai run run.yaml
 ```
 
 ```text

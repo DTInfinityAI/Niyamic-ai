@@ -26,8 +26,8 @@ examples.
 
 ## Scope
 
-In scope: everything in this repository, including the rule monitor (`niyam.core`), rule
-compiler (`niyam.rules`), decision records (`niyam.trace`), redaction (`niyam.redact`),
+In scope: everything in this repository, including the rule monitor (`niyamic_ai.core`), rule
+compiler (`niyamic_ai.rules`), decision records (`niyamic_ai.trace`), redaction (`niyamic_ai.redact`),
 signal adapters, exporters, the MCP server, the MATLAB worker and the web GUI.
 
 Particularly valuable:

@@ -11,7 +11,7 @@ satisfies the ODD [constraints](odd-spec.md#constraints).
 | `ImportanceSampler` | `importance` | Hunt for rare failures while keeping estimates unbiased. |
 | `LogReplaySampler` | `replay` | Take scenarios from recorded logs. |
 
-Preview scenarios with `niyam sample odd.yaml -n 10 --sampler stratified`.
+Preview scenarios with `niyamic-ai sample odd.yaml -n 10 --sampler stratified`.
 
 ## Choosing a sampler
 
@@ -59,7 +59,7 @@ sampler:
 batch_size: 100   # the proposal is refit after every batch
 ```
 
-**Limitations.** Importance-sampling bounds are approximate: Niyam reports the wider of a
+**Limitations.** Importance-sampling bounds are approximate: Niyamic-ai reports the wider of a
 normal interval and Clopper-Pearson bounds at the effective sample size (`effective_n` in
 the report). How much importance sampling helps depends on how well robustness predicts
 failure. On the home-robot example it found about twice as many collisions as Monte Carlo
@@ -76,7 +76,7 @@ actually met, so coverage reports often reveal gaps in the field data.
 
 ## Writing a sampler
 
-Subclass `niyam.sampler.Sampler` and implement `sample(n)`. Use `self.rng` for randomness,
+Subclass `niyamic_ai.sampler.Sampler` and implement `sample(n)`. Use `self.rng` for randomness,
 `self._draw_nominal()` for constrained nominal draws, and `self._make(params, weight)` to
 create scenarios with ids and seeds. Set `adaptive = True` and implement
 `update(scenarios, scores)` if the sampler learns from results.

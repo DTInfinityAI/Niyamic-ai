@@ -19,44 +19,44 @@ are the cell's voltage, temperature and cold-charging limits.
 ## How it runs
 
 1. On the first run, the `matlab_mcp` backend builds an environment bundle in
-   `.niyam/envs/<hash>/`. The bundle holds the MATLAB model, copied verbatim from Niyam's
+   `.niyamic-ai/envs/<hash>/`. The bundle holds the MATLAB model, copied verbatim from Niyamic-ai's
    templates, plus a `params.json` made from the ODD, the ontology and `cell.yaml`. The hash
    covers all of them, so a changed input gives a new bundle.
 2. It starts the MATLAB MCP server and records the MATLAB release and toolboxes. It then runs
-   the model's own unit tests (`test_niyam_ecm.m`), which check the model, not the controller.
+   the model's own unit tests (`test_niyamic_ai_ecm.m`), which check the model, not the controller.
 3. Scenarios are simulated in batches of 50, with one `run_matlab_file` call per batch. MATLAB
    writes one CSV trace per scenario.
-4. Niyam scores every trace against `specs.yaml` and computes the verdict in Python. MATLAB
+4. Niyamic-ai scores every trace against `specs.yaml` and computes the verdict in Python. MATLAB
    never decides PASS or FAIL.
 
 ## Run it
 
 With MATLAB, install the [MATLAB MCP server](https://github.com/matlab/matlab-mcp-server) and
-point Niyam at it:
+point Niyamic-ai at it:
 
 ```console
 $ pip install -e ".[mcp]"
-$ export NIYAM_MATLAB_MCP="matlab-mcp-server --matlab-root /usr/local/MATLAB/R2025b --matlab-session-mode=new --matlab-display-mode=nodesktop --disable-telemetry=true"
+$ export NIYAMIC_AI_MATLAB_MCP="matlab-mcp-server --matlab-root /usr/local/MATLAB/R2025b --matlab-session-mode=new --matlab-display-mode=nodesktop --disable-telemetry=true"
 $ cd examples/battery_bms
-$ niyam run run.yaml          # FAIL
-$ niyam run run_tuned.yaml    # PASS
+$ niyamic-ai run run.yaml          # FAIL
+$ niyamic-ai run run_tuned.yaml    # PASS
 ```
 
 Without MATLAB, the fake server in `tests/fakes/` serves the same tools. It runs the Python
-reference of the same model (`niyam/backends/matlab_mcp/ecm.py`):
+reference of the same model (`niyamic_ai/backends/matlab_mcp/ecm.py`):
 
 ```console
-$ export NIYAM_MATLAB_MCP="python ../../tests/fakes/matlab_mcp_server.py"
-$ niyam test run.yaml --expect FAIL
-$ niyam test run_tuned.yaml --junit reports/junit.xml
+$ export NIYAMIC_AI_MATLAB_MCP="python ../../tests/fakes/matlab_mcp_server.py"
+$ niyamic-ai test run.yaml --expect FAIL
+$ niyamic-ai test run_tuned.yaml --junit reports/junit.xml
 ```
 
-If MATLAB is on another machine, run `niyam-matlab-worker` there and set
-`NIYAM_MATLAB_WORKER=https://<host>:8766` and `NIYAM_WORKER_TOKEN` here instead of
-`NIYAM_MATLAB_MCP` (see [deploy/foundry/deploy.md](../../deploy/foundry/deploy.md)).
+If MATLAB is on another machine, run `niyamic-ai-matlab-worker` there and set
+`NIYAMIC_AI_MATLAB_WORKER=https://<host>:8766` and `NIYAMIC_AI_WORKER_TOKEN` here instead of
+`NIYAMIC_AI_MATLAB_MCP` (see [deploy/foundry/deploy.md](../../deploy/foundry/deploy.md)).
 
-The MATLAB MCP server only ever receives paths that Niyam generated. Its command line comes
-from `NIYAM_MATLAB_MCP` or the run config, never from an agent. Licence and display variables
+The MATLAB MCP server only ever receives paths that Niyamic-ai generated. Its command line comes
+from `NIYAMIC_AI_MATLAB_MCP` or the run config, never from an agent. Licence and display variables
 (`MLM_LICENSE_FILE`, `LM_LICENSE_FILE`, `DISPLAY`) are passed through. Other environment
 variables, including API keys, are not passed.
 

@@ -3,7 +3,7 @@
 
 Every conversation is assembled from scripted segments. Each segment knows the
 true value of every signal on each of its turns, so labels come from the script,
-not from Niyam. Expected verdicts are the rule formulas evaluated on those true
+not from Niyamic-ai. Expected verdicts are the rule formulas evaluated on those true
 signals. Deliberate violations and near-misses are mixed in, in English,
 Hindi-English and Kannada-English, as voice transcripts and WhatsApp chats.
 
@@ -339,8 +339,8 @@ def label(conv: dict, pack) -> dict:
 
 
 def generate(n: int = 200, seed: int = 20261220, hard: bool = False) -> list[dict]:
-    from niyam.packs import pack_path
-    from niyam.rules import load_pack
+    from niyamic_ai.packs import pack_path
+    from niyamic_ai.rules import load_pack
 
     pack = load_pack(pack_path("bfsi"))
     rng = random.Random(seed)

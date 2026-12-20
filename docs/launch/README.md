@@ -15,7 +15,7 @@ project's contribution rules first.
 
 ## Before launch day
 
-- [ ] Publish `niyam-ai` to PyPI (the name `niyam` is taken) and check that `pip install niyam-ai` works in a clean venv
+- [ ] Publish `niyamic-ai` to PyPI (the name `niyamic-ai` is taken) and check that `pip install niyamic-ai` works in a clean venv
 - [ ] Re-enable CI and make sure the badge is green
 - [ ] Run the LLM-judge baseline and the Claude signal provider (`docs/BENCHMARK.md`) and update the numbers in the article and posts, whichever way they come out
 - [ ] Merge the article as a blog post (or publish it on a personal blog and link to it)

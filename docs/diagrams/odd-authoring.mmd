@@ -1,6 +1,6 @@
 flowchart TD
     subgraph truth ["Single source of truth"]
-        onto[("Ontology tree<br/>versioned YAML")] -->|"niyam ontology render"| skill["SKILL.md +<br/>references/branch.md"]
+        onto[("Ontology tree<br/>versioned YAML")] -->|"niyamic-ai ontology render"| skill["SKILL.md +<br/>references/branch.md"]
     end
     desc["Plain-language description"] --> extract["1. Claude extracts candidates<br/>phrase, unit, range"]
     skill -.-> extract
@@ -11,6 +11,6 @@ flowchart TD
     matched --> draft["Draft ODD<br/>resolution recorded per parameter"]
     misses --> draft
     draft --> human{"5. Human approves"}
-    human -->|"niyam ontology add"| onto
-    human -->|"niyam ontology log"| log[("Approval log<br/>phrase to leaf")]
-    human --> run["niyam run<br/>evidence report embeds the ODD"]
+    human -->|"niyamic-ai ontology add"| onto
+    human -->|"niyamic-ai ontology log"| log[("Approval log<br/>phrase to leaf")]
+    human --> run["niyamic-ai run<br/>evidence report embeds the ODD"]

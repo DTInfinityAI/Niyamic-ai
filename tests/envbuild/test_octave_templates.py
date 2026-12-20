@@ -2,8 +2,8 @@
 """The generated MATLAB code, run in GNU Octave (skipped when Octave is not installed).
 
 - Every ``.m`` template parses.
-- The MATLAB ECM model (``niyam_ecm_simulate.m`` with its controller and load shape) matches
-  the Python reference (``niyam/backends/matlab_mcp/ecm.py``) to machine precision on
+- The MATLAB ECM model (``niyamic_ai_ecm_simulate.m`` with its controller and load shape) matches
+  the Python reference (``niyamic_ai/backends/matlab_mcp/ecm.py``) to machine precision on
   noise-free scenarios with both example controllers.
 
 Simulink and Simscape are not available in Octave, so the Simscape plant is parsed only; its
@@ -19,13 +19,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from niyam.backends.matlab_mcp.ecm import simulate
+from niyamic_ai.backends.matlab_mcp.ecm import simulate
 
 OCTAVE = shutil.which("octave-cli") or shutil.which("octave")
 pytestmark = pytest.mark.skipif(OCTAVE is None, reason="GNU Octave is not installed")
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMPLATES = ROOT / "niyam" / "envbuild" / "templates" / "matlab_ecm"
+TEMPLATES = ROOT / "niyamic_ai" / "envbuild" / "templates" / "matlab_ecm"
 SHIM = ROOT / "tests" / "fakes" / "octave"
 CELL = yaml.safe_load((ROOT / "examples" / "battery_bms" / "cell.yaml").read_text())["cell"]
 
@@ -75,7 +75,7 @@ d = jsondecode(fileread('cases.json'));
 names = fieldnames(d.ctrls); out = struct();
 for c = 1:numel(names)
   for i = 1:numel(d.cases)
-    out.(sprintf('%s_%d', names{{c}}, i)) = niyam_ecm_simulate(d.cell, d.cases(i), ...
+    out.(sprintf('%s_%d', names{{c}}, i)) = niyamic_ai_ecm_simulate(d.cell, d.cases(i), ...
         d.ctrls.(names{{c}}), 10, 7200, 1);
   end
 end

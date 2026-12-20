@@ -1,4 +1,4 @@
-# Contributing to Niyam
+# Contributing to Niyamic-ai
 
 Thanks for helping make robot policies safer to deploy.
 
@@ -25,19 +25,19 @@ Both run in CI on Python 3.10, 3.11 and 3.12.
 - Keep changes focused, and add tests for new behaviour and bug fixes.
 - Statistical changes need a test that checks the numbers against a known result or a
   large Monte Carlo baseline.
-- Changes to `niyam/spec/*.schema.json` are format changes: update
+- Changes to `niyamic_ai/spec/*.schema.json` are format changes: update
   [`docs/odd-spec.md`](docs/odd-spec.md) or [`docs/stl-specs.md`](docs/stl-specs.md) and
   bump the spec version.
 - Update the docs and [`CHANGELOG.md`](CHANGELOG.md) for user-visible changes.
 
 ## Reporting issues
 
-Open a GitHub issue with the Niyam version (`niyam --version`), the command or code you
+Open a GitHub issue with the Niyamic-ai version (`niyamic-ai --version`), the command or code you
 ran, and what you expected. For evaluation results, attach the report JSON if you can.
 
 ## Licence and sign-off
 
-Niyam is licensed under the [Apache License 2.0](LICENSE). By contributing you agree that
+Niyamic-ai is licensed under the [Apache License 2.0](LICENSE). By contributing you agree that
 your contribution is licensed under the same terms (Apache-2.0, section 5).
 
 Sign off every commit (`git commit -s`) to certify the

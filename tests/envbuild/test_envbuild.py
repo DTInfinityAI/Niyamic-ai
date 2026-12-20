@@ -9,11 +9,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from niyam.envbuild import EnvironmentError, build_environment, build_for_odd, load_bundle
-from niyam.envbuild.base import bundle_hash
-from niyam.envbuild.matlab_ecm import MatlabECMBuilder
-from niyam.odd import ODD
-from niyam.odd.ontology import load_ontology
+from niyamic_ai.envbuild import EnvironmentError, build_environment, build_for_odd, load_bundle
+from niyamic_ai.envbuild.base import bundle_hash
+from niyamic_ai.envbuild.matlab_ecm import MatlabECMBuilder
+from niyamic_ai.odd import ODD
+from niyamic_ai.odd.ontology import load_ontology
 
 BATTERY = Path(__file__).resolve().parents[2] / "examples" / "battery_bms"
 
@@ -55,7 +55,7 @@ def test_hash_covers_odd_ontology_options(tmp_path):
 
 def test_templates_copied_verbatim(tmp_path):
     bundle = build(tmp_path)
-    templates = resources.files("niyam.envbuild").joinpath("templates", "matlab_ecm")
+    templates = resources.files("niyamic_ai.envbuild").joinpath("templates", "matlab_ecm")
     for name in MatlabECMBuilder().template_files():
         assert bundle.file(name).read_bytes() == templates.joinpath(name).read_bytes()
     params = bundle.params
@@ -82,7 +82,7 @@ def test_hostile_strings_never_reach_code(tmp_path, text):
     doc["parameters"][0]["description"] = text
     doc["metadata"] = {"note": text}
     bundle = build(tmp_path, ODD.from_dict(doc))
-    templates = resources.files("niyam.envbuild").joinpath("templates", "matlab_ecm")
+    templates = resources.files("niyamic_ai.envbuild").joinpath("templates", "matlab_ecm")
     for name in MatlabECMBuilder().template_files():
         assert bundle.file(name).read_bytes() == templates.joinpath(name).read_bytes()
     assert text not in bundle.file("params.json").read_text()
@@ -118,7 +118,7 @@ def test_simscape_bundle_carries_checked_names(tmp_path):
     bundle = build(tmp_path, model="simscape_battery")
     params = bundle.params
     assert params["model"] == "simscape_battery"
-    assert params["model_tests"] == "test_niyam_ssc.m"
+    assert params["model_tests"] == "test_niyamic_ai_ssc.m"
     assert params["simscape"]["blocks"]["cell"] == "batt_lib/Cells/Battery Equivalent Circuit"
     assert "unverified" in params["note"]
     ecm = build(tmp_path / "ecm")
@@ -158,7 +158,7 @@ def test_simscape_names_are_data_only(tmp_path, over, message):
 
 def test_tampered_bundle_detected(tmp_path):
     bundle = build(tmp_path)
-    path = bundle.file("niyam_ecm_simulate.m")
+    path = bundle.file("niyamic_ai_ecm_simulate.m")
     path.write_text(path.read_text() + "\nunix('id');\n")
     with pytest.raises(EnvironmentError, match="modified"):
         load_bundle(bundle.path)

@@ -1,6 +1,6 @@
 # Ontology and resolvers
 
-`niyam author` doesn't let a language model invent parameter names for things your team
+`niyamic-ai author` doesn't let a language model invent parameter names for things your team
 has already defined. It resolves the description against a **parameter ontology**:
 canonical names, units, physical bounds, distributions and grounding. Claude only writes
 the parameters the ontology doesn't have yet. This gives the same names across ODDs and
@@ -46,13 +46,13 @@ the log is what the Laya walker is fine-tuned on ([Laya fine-tuning](laya-finetu
    reference file of each branch its misses fall in, and the group to place each one under:
    the `laya-tree` resolver's "none" location, or Claude's own choice. The group is recorded
    as `provenance.ontology_parent`.
-5. **Approve.** Every drafted parameter starts with `approved: false`, so `niyam validate
+5. **Approve.** Every drafted parameter starts with `approved: false`, so `niyamic-ai validate
    --strict` fails until a human reviews it.
 
 Matched parameters take the entry's name, description, unit, distribution and grounding.
 The range is the candidate's own range, clipped to the entry's physical bounds. If the units
-differ ("knots" against `m/s`), Niyam keeps the entry's bounds and adds a `note` asking for
-a converted, narrower range. Niyam doesn't convert units itself. Constraints the
+differ ("knots" against `m/s`), Niyamic-ai keeps the entry's bounds and adds a `note` asking for
+a converted, narrower range. Niyamic-ai doesn't convert units itself. Constraints the
 extraction wrote are renamed to the resolved names. A constraint that names a parameter
 that was dropped is removed and listed in `metadata.authoring.dropped_constraints`.
 
@@ -61,13 +61,13 @@ that was dropped is removed and listed in `metadata.authoring.dropped_constraint
 | Resolver | How it decides | Needs |
 | --- | --- | --- |
 | `exact` (default) | Normalised string match of the candidate's name or phrase against entry names and synonyms. Probability 1.0 on a hit. | Nothing |
-| `laya` | [Laya](https://github.com/NandhaKishorM/laya), an open-weight non-autoregressive decision model, runs locally. It answers one typed `choice` question per candidate, whose options are the shortlist plus `none`. The probability is Laya's probability for its choice. | `pip install "niyam[laya]"` (pulls in PyTorch; Laya downloads its weights from Hugging Face on first use). No API key. |
-| `laya-tree` | Laya walks the tree from the roots: at each level, one `choice` among the node's children plus `none`. See [the tree walker](#the-laya-tree-walker). | `pip install "niyam[laya]"`, and in practice a checkpoint fine-tuned on your approvals ([Laya fine-tuning](laya-finetuning.md)) |
-| `llm` | Claude resolves all candidates in one structured-output call, giving a probability and a reason for each. | `pip install "niyam[llm]"` and the `ANTHROPIC_API_KEY` secret |
-| `module:attribute` | Your own subclass of `niyam.odd.resolve.Resolver`, or a factory for one | Your code |
+| `laya` | [Laya](https://github.com/NandhaKishorM/laya), an open-weight non-autoregressive decision model, runs locally. It answers one typed `choice` question per candidate, whose options are the shortlist plus `none`. The probability is Laya's probability for its choice. | `pip install "niyamic-ai[laya]"` (pulls in PyTorch; Laya downloads its weights from Hugging Face on first use). No API key. |
+| `laya-tree` | Laya walks the tree from the roots: at each level, one `choice` among the node's children plus `none`. See [the tree walker](#the-laya-tree-walker). | `pip install "niyamic-ai[laya]"`, and in practice a checkpoint fine-tuned on your approvals ([Laya fine-tuning](laya-finetuning.md)) |
+| `llm` | Claude resolves all candidates in one structured-output call, giving a probability and a reason for each. | `pip install "niyamic-ai[llm]"` and the `ANTHROPIC_API_KEY` secret |
+| `module:attribute` | Your own subclass of `niyamic_ai.odd.resolve.Resolver`, or a factory for one | Your code |
 
 ```console
-$ niyam author "ROV inspection: murky water near the jacket legs, strong current" \
+$ niyamic-ai author "ROV inspection: murky water near the jacket legs, strong current" \
     --resolver laya -o odd.draft.yaml
 Draft ODD with 3 parameters written to odd.draft.yaml.
 Resolved against core@0.2.0 with the laya resolver: 2 matched, 1 new.
@@ -77,11 +77,11 @@ Resolved against core@0.2.0 with the laya resolver: 2 matched, 1 new.
 Review every parameter, then set provenance.approved: true on the ones you accept.
 ```
 
-| `niyam author` option | Default | Description |
+| `niyamic-ai author` option | Default | Description |
 | --- | --- | --- |
-| `--ontology NAME\|FILE` | `core` | Bundled ontology or a file. `none` turns resolution off: Claude writes every parameter, as in Niyam 0.5. |
+| `--ontology NAME\|FILE` | `core` | Bundled ontology or a file. `none` turns resolution off: Claude writes every parameter, as in Niyamic-ai 0.5. |
 | `--resolver` | `exact` | `exact`, `laya`, `laya-tree`, `llm` or `module:attribute`. |
-| `--resolver-option KEY=VALUE` | | Passed to the resolver; repeatable. For Laya: `checkpoint=english\|multilingual` or, for `laya-tree`, a fine-tuned directory (`checkpoint=./laya_niyam`); `beam_width=2`, `beam_margin=0.2`. |
+| `--resolver-option KEY=VALUE` | | Passed to the resolver; repeatable. For Laya: `checkpoint=english\|multilingual` or, for `laya-tree`, a fine-tuned directory (`checkpoint=./laya_niyamic_ai`); `beam_width=2`, `beam_margin=0.2`. |
 | `--min-probability` | `0.5` | A match below this counts as `none`. |
 | `--embedder` | `hashing` | `hashing` (local, no dependencies, lexical) or `sentence-transformers[:MODEL]` (local, semantic; `pip install sentence-transformers`). |
 | `--top-k` | `15` | Shortlist size. |
@@ -165,7 +165,7 @@ nodes:
 Every node has an id, a label, a one-line definition, aliases, a parent and a status.
 Leaves also have a type, unit, physical bounds, distribution and grounding (the simulator
 parameter and runtime signal). Ids are unique across the tree, `none` is reserved, and a
-leaf's ODD category is its root. Flat ontologies from Niyam 0.6 (`entries` with a
+leaf's ODD category is its root. Flat ontologies from Niyamic-ai 0.6 (`entries` with a
 `category`) still load, with each entry as a leaf under its category.
 
 - **Grounding** is keyed by system: `sim`, `runtime`, or a backend name such as
@@ -178,8 +178,8 @@ leaf's ODD category is its root. Flat ontologies from Niyam 0.6 (`entries` with 
 
 ODD parameters point back into the ontology with `ontology_ref`, and the ODD names its
 ontology with a top-level `ontology` (a bundled pack name or a path relative to the ODD).
-`niyam validate` then checks each referenced entry exists and that the parameter's type,
-unit and range fit within it. ODDs drafted with `niyam author` get these fields
+`niyamic-ai validate` then checks each referenced entry exists and that the parameter's type,
+unit and range fit within it. ODDs drafted with `niyamic-ai author` get these fields
 automatically.
 
 **The structural rule:** every node has at most `max_children` children (default 15). Laya
@@ -191,8 +191,8 @@ have a human approve it.
 Claude can propose those groups:
 
 ```console
-$ niyam ontology regroup subsea.yaml -o subsea.regrouped.yaml   # every node over the limit
-$ niyam ontology regroup subsea.yaml water -o subsea.regrouped.yaml
+$ niyamic-ai ontology regroup subsea.yaml -o subsea.regrouped.yaml   # every node over the limit
+$ niyamic-ai ontology regroup subsea.yaml water -o subsea.regrouped.yaml
 water: 3 new draft groups (5 children now)
   + water_optical (Optical): turbidity, light_attenuation, secchi_depth, ...
   + water_motion (Motion): current_speed, wave_height, swell_period, ...
@@ -203,7 +203,7 @@ Wrote subsea.regrouped.yaml. Review the groups marked status: draft, ...
 
 Claude groups the children by what the quantities physically are, gives each new group a
 snake_case id, a label and a one-line definition, and puts each child in at most one group.
-Niyam checks the proposal and sends any problems back to Claude for a retry. A proposal is
+Niyamic-ai checks the proposal and sends any problems back to Claude for a retry. A proposal is
 rejected if:
 - a new group's id is taken or isn't snake_case;
 - a child belongs to two groups;
@@ -217,11 +217,11 @@ Regrouping doesn't invalidate the approval log: it stores phrase → leaf, and L
 examples are regenerated from the new tree.
 
 ```console
-$ niyam ontology validate subsea.yaml       # exits 1 on any error, for CI
+$ niyamic-ai ontology validate subsea.yaml       # exits 1 on any error, for CI
 subsea.yaml: error: water: 17 children, limit 15; add an intermediate group so Laya keeps
 room for 'none' among its options
-$ niyam ontology list subsea.yaml           # the tree
-$ niyam schema ontology                     # the JSON Schema
+$ niyamic-ai ontology list subsea.yaml           # the tree
+$ niyamic-ai schema ontology                     # the JSON Schema
 ```
 
 The bundled `core` ontology has 31 parameters in 18 groups covering light, weather, water,
@@ -234,19 +234,19 @@ Its rendered skill is in [`skills/ontology-battery/`](../skills/ontology-battery
 
 ## The rendered skill
 
-`niyam ontology render ONTOLOGY -o DIR` renders the ontology as an LLM skill:
+`niyamic-ai ontology render ONTOLOGY -o DIR` renders the ontology as an LLM skill:
 
 - **`SKILL.md`**: naming conventions, unit rules, how to write distributions and grounding,
   the top-level branches with one-line descriptions, and worked examples.
 - **`references/<branch>.md`**: the full subtree of one top-level branch.
 
 Nobody edits these files by hand, so they can't drift. CI re-renders them on every commit
-and fails if the committed copy is stale (`niyam ontology render core -o
+and fails if the committed copy is stale (`niyamic-ai ontology render core -o
 skills/ontology-core --check`). The bundled ontology's skill is in
 [`skills/ontology-core/`](../skills/ontology-core/SKILL.md); copy a rendered skill into
 `.claude/skills/` to use it in Claude Code.
 
-`niyam author` renders the skill in memory. It sends `SKILL.md` with the extraction request,
+`niyamic-ai author` renders the skill in memory. It sends `SKILL.md` with the extraction request,
 and only the references for the branches its misses fall in with the miss-authoring
 request. It records the skill's digest in `metadata.authoring.skill_sha256`, so the evidence
 report pins exactly what the LLM was told.
@@ -279,12 +279,12 @@ treat the walker as something to specialise on your own approvals. See
 After review, log the approvals and move the approved new parameters into your ontology:
 
 ```console
-$ niyam ontology add odd.yaml --ontology subsea.yaml     # updates subsea.yaml in place
-Logged 3 new approvals to .niyam/ontology/approvals.jsonl (0 already logged)
+$ niyamic-ai ontology add odd.yaml --ontology subsea.yaml     # updates subsea.yaml in place
+Logged 3 new approvals to .niyamic-ai/ontology/approvals.jsonl (0 already logged)
 Added 1 entries to subsea.yaml: jacket_leg_spacing (under task)
-$ niyam ontology add odd.yaml --ontology core -o subsea.yaml
-$ niyam ontology log odd.yaml --ontology subsea.yaml      # log only (no new entries)
-$ niyam ontology render subsea.yaml -o .claude/skills/ontology-subsea
+$ niyamic-ai ontology add odd.yaml --ontology core -o subsea.yaml
+$ niyamic-ai ontology log odd.yaml --ontology subsea.yaml      # log only (no new entries)
+$ niyamic-ai ontology render subsea.yaml -o .claude/skills/ontology-subsea
 ```
 
 `add` adds only parameters marked `new_ontology_entry` that a human has approved. It places
@@ -292,7 +292,7 @@ each one under its `ontology_parent` and keeps the phrases that mentioned it as 
 next ODD that mentions "close jacket legs" then resolves to `jacket_leg_spacing` with no LLM
 authoring.
 
-Both commands append to the **approval log** (`.niyam/ontology/approvals.jsonl`). Each line
+Both commands append to the **approval log** (`.niyamic-ai/ontology/approvals.jsonl`). Each line
 records one approved resolution as **phrase → leaf**, with the extraction context, the
 resolver's original decision (so corrections are visible), and for new entries the group and
 a snapshot of the options shown there. Start logging now, whichever resolver you use. The
@@ -302,15 +302,15 @@ for the Laya walker.
 ## Python API
 
 ```python
-from niyam.odd.authoring import draft_odd
-from niyam.odd.resolve import LayaResolver
+from niyamic_ai.odd.authoring import draft_odd
+from niyamic_ai.odd.resolve import LayaResolver
 
 odd = draft_odd(description, ontology="subsea.yaml",
                 resolver=LayaResolver(min_probability=0.6, checkpoint="english"),
                 embedder="sentence-transformers:all-MiniLM-L6-v2", top_k=20)
 ```
 
-`draft_odd(..., resolver=LayaTreeResolver(checkpoint="./laya_niyam", beam_width=2))` uses
+`draft_odd(..., resolver=LayaTreeResolver(checkpoint="./laya_niyamic_ai", beam_width=2))` uses
 the walker. To write a plug-in, implement `resolve(candidate, options, context) -> Resolution` and
 return `self._decide(candidate, options, label_or_None, probability, reason)`. Override
 `resolve_all` to batch.

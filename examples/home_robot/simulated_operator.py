@@ -3,7 +3,7 @@
 
 In a real deployment these come from people: demonstrations are recorded teleoperation
 sessions, and preferences come from operators comparing pairs of test runs (for example
-through ``niyam.improve.FileLabeler``). Here a scripted "operator" plays both roles.
+through ``niyamic_ai.improve.FileLabeler``). Here a scripted "operator" plays both roles.
 """
 from __future__ import annotations
 

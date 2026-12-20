@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Hosting option (b): Niyam reaches MATLAB through a Niyam MATLAB worker over HTTP(S)."""
+"""Hosting option (b): Niyamic-ai reaches MATLAB through a Niyamic-ai MATLAB worker over HTTP(S)."""
 from __future__ import annotations
 
 import copy
@@ -18,17 +18,17 @@ pytest.importorskip("mcp.server.mcpserver")
 
 from starlette.testclient import TestClient  # noqa: E402
 
-from niyam.backends.matlab_mcp.executor import (  # noqa: E402
+from niyamic_ai.backends.matlab_mcp.executor import (  # noqa: E402
     LocalExecutor,
     RemoteExecutor,
     bundle_payload,
 )
-from niyam.backends.matlab_mcp.worker import Worker, create_app  # noqa: E402
-from niyam.config import load_run_config  # noqa: E402
-from niyam.envbuild import build_for_odd  # noqa: E402
-from niyam.mcp.auth import StaticTokenVerifier  # noqa: E402
-from niyam.odd import load_odd  # noqa: E402
-from niyam.runner import execute  # noqa: E402
+from niyamic_ai.backends.matlab_mcp.worker import Worker, create_app  # noqa: E402
+from niyamic_ai.config import load_run_config  # noqa: E402
+from niyamic_ai.envbuild import build_for_odd  # noqa: E402
+from niyamic_ai.mcp.auth import StaticTokenVerifier  # noqa: E402
+from niyamic_ai.odd import load_odd  # noqa: E402
+from niyamic_ai.runner import execute  # noqa: E402
 
 FAKE = Path(__file__).resolve().parents[1] / "fakes" / "matlab_mcp_server.py"
 BATTERY = Path(__file__).resolve().parents[2] / "examples" / "battery_bms"
@@ -91,7 +91,7 @@ def test_batch_and_auth(client, bundle):
 
 
 @pytest.mark.parametrize("mutate, message", [
-    (lambda b: b["bundle"]["files"].__setitem__("niyam_ecm_simulate.m", "0" * 64),
+    (lambda b: b["bundle"]["files"].__setitem__("niyamic_ai_ecm_simulate.m", "0" * 64),
      "differs from this worker's template"),
     (lambda b: b["bundle"]["params"]["cell"].__setitem__("q_nom_ah", 6.0),
      "does not match its recorded hash"),
@@ -119,7 +119,7 @@ def test_worker_rejects_anything_but_data(client, bundle, mutate, message):
 def test_worker_rebuilds_from_its_own_templates(worker, bundle):
     rebuilt = worker.materialize(bundle_payload(bundle))
     assert rebuilt.manifest["files"] == bundle.manifest["files"]
-    for name in ("niyam_ecm_simulate.m", "niyam_run_batch.m"):
+    for name in ("niyamic_ai_ecm_simulate.m", "niyamic_ai_run_batch.m"):
         assert rebuilt.file(name).read_bytes() == bundle.file(name).read_bytes()
 
 
@@ -133,9 +133,9 @@ def test_remote_url_rules():
 
 
 def test_worker_refuses_plain_http_off_loopback(monkeypatch):
-    from niyam.backends.matlab_mcp.worker import main
+    from niyamic_ai.backends.matlab_mcp.worker import main
 
-    monkeypatch.setenv("NIYAM_WORKER_TOKEN", TOKEN)
+    monkeypatch.setenv("NIYAMIC_AI_WORKER_TOKEN", TOKEN)
     assert main(["--host", "0.0.0.0"]) == 2
 
 
@@ -154,9 +154,9 @@ def live_worker(worker, monkeypatch):
         if server.started:
             break
         time.sleep(0.02)
-    monkeypatch.delenv("NIYAM_MATLAB_MCP", raising=False)
-    monkeypatch.setenv("NIYAM_MATLAB_WORKER", f"http://127.0.0.1:{port}")
-    monkeypatch.setenv("NIYAM_WORKER_TOKEN", TOKEN)
+    monkeypatch.delenv("NIYAMIC_AI_MATLAB_MCP", raising=False)
+    monkeypatch.setenv("NIYAMIC_AI_MATLAB_WORKER", f"http://127.0.0.1:{port}")
+    monkeypatch.setenv("NIYAMIC_AI_WORKER_TOKEN", TOKEN)
     yield f"http://127.0.0.1:{port}"
     server.should_exit = True
     thread.join(10)
@@ -173,7 +173,7 @@ def test_evaluation_through_worker(live_worker, battery_example):
 
 
 def test_wrong_token_fails_the_run(live_worker, battery_example, monkeypatch):
-    monkeypatch.setenv("NIYAM_WORKER_TOKEN", "x" * 40)
+    monkeypatch.setenv("NIYAMIC_AI_WORKER_TOKEN", "x" * 40)
     with pytest.raises(RuntimeError, match="HTTP 401"):
         execute(load_run_config(battery_example / "run_tuned.yaml", runs=5))
 
@@ -181,16 +181,16 @@ def test_wrong_token_fails_the_run(live_worker, battery_example, monkeypatch):
 def test_mcp_server_uses_worker(live_worker, tmp_path, monkeypatch):
     import shutil
 
-    from niyam.mcp.approval import approval_token
-    from niyam.mcp.models import EnvOptionsInput, RunConfigInput
-    from niyam.mcp.service import NiyamService
-    from niyam.mcp.workspace import Workspace
+    from niyamic_ai.mcp.approval import approval_token
+    from niyamic_ai.mcp.models import EnvOptionsInput, RunConfigInput
+    from niyamic_ai.mcp.service import NiyamicAiService
+    from niyamic_ai.mcp.workspace import Workspace
 
-    monkeypatch.setenv("NIYAM_APPROVAL_KEY", "approval-key-for-tests-0123456789")
+    monkeypatch.setenv("NIYAMIC_AI_APPROVAL_KEY", "approval-key-for-tests-0123456789")
     shutil.copy(BATTERY / "policy.py", tmp_path / "policy.py")
     (tmp_path / "policies.yaml").write_text(yaml.safe_dump(
         {"policies": {"bms-tuned": {"factory": "policy.py:tuned"}}}))
-    svc = NiyamService(Workspace(tmp_path))
+    svc = NiyamicAiService(Workspace(tmp_path))
     try:
         odd = yaml.safe_load((BATTERY / "odd.yaml").read_text())
         specs = yaml.safe_load((BATTERY / "specs.yaml").read_text())
@@ -225,7 +225,7 @@ def test_tls_worker_with_private_ca(worker, tmp_path, monkeypatch):
     from cryptography.x509.oid import NameOID
 
     key = ec.generate_private_key(ec.SECP256R1())
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "niyam-worker")])
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "niyamic-ai-worker")])
     now = datetime.datetime.now(datetime.timezone.utc)
     cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
             .public_key(key.public_key()).serial_number(x509.random_serial_number())
@@ -253,7 +253,7 @@ def test_tls_worker_with_private_ca(worker, tmp_path, monkeypatch):
             if server.started:
                 break
             time.sleep(0.02)
-        monkeypatch.setenv("NIYAM_WORKER_TOKEN", TOKEN)
+        monkeypatch.setenv("NIYAMIC_AI_WORKER_TOKEN", TOKEN)
         url = f"https://127.0.0.1:{port}"
         info = RemoteExecutor(url, ca=str(cert_path)).start()
         assert "run_matlab_file" in info["matlab_mcp_server"]

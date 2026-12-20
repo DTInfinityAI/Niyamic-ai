@@ -9,21 +9,21 @@ from conftest import EXAMPLES
 pytest.importorskip("duckdb")
 pytest.importorskip("pyarrow")
 
-from niyam import VerdictConfig, evaluate  # noqa: E402
-from niyam.backends import HomeNavSim  # noqa: E402
-from niyam.cli import main  # noqa: E402
-from niyam.ledger import build_report, sha256_of, write_report  # noqa: E402
-from niyam.metrics import load_specs  # noqa: E402
-from niyam.odd import load_odd  # noqa: E402
-from niyam.sampler import StratifiedSampler  # noqa: E402
-from niyam.store import (  # noqa: E402
+from niyamic_ai import VerdictConfig, evaluate  # noqa: E402
+from niyamic_ai.backends import HomeNavSim  # noqa: E402
+from niyamic_ai.cli import main  # noqa: E402
+from niyamic_ai.ledger import build_report, sha256_of, write_report  # noqa: E402
+from niyamic_ai.metrics import load_specs  # noqa: E402
+from niyamic_ai.odd import load_odd  # noqa: E402
+from niyamic_ai.sampler import StratifiedSampler  # noqa: E402
+from niyamic_ai.store import (  # noqa: E402
     LocalStore,
     ParquetTraceStore,
     StoreError,
     TraceIntegrityError,
     open_store,
 )
-from niyam.store.ingest import policy_identity, suite_identity  # noqa: E402
+from niyamic_ai.store.ingest import policy_identity, suite_identity  # noqa: E402
 
 HOME = EXAMPLES / "home_robot"
 sys.path.insert(0, str(HOME))
@@ -226,7 +226,7 @@ def test_policy_and_suite_identity():
 
 def test_open_store():
     with pytest.raises(StoreError, match="s3://"):
-        open_store("s3://bucket/niyam")
+        open_store("s3://bucket/niyamic_ai")
 
 
 # -- CLI -------------------------------------------------------------------------------------
@@ -234,17 +234,17 @@ def test_open_store():
 
 def test_cli_store_index_history_query(tmp_path, capsys, monkeypatch):
     work = tmp_path / "home_robot"
-    shutil.copytree(HOME, work, ignore=shutil.ignore_patterns("reports", ".niyam"))
+    shutil.copytree(HOME, work, ignore=shutil.ignore_patterns("reports", ".niyamic-ai"))
     monkeypatch.chdir(work)
     assert main(["run", "run.yaml", "--runs", "80", "--store", "-q"]) in (0, 1, 3)
     assert main(["run", "run_tuned.yaml", "--runs", "80", "--store", "-q"]) in (0, 1, 3)
     assert main(["run", "run_v1_2.yaml", "--runs", "80", "-q",
                  "--policy-version", "1.2.0-rc1"]) in (0, 1, 3)  # not stored yet
     out = capsys.readouterr().out
-    assert "Traces stored and report indexed in .niyam/store" in out
-    batches = list((work / ".niyam" / "store" / "batches").glob("*.parquet"))
+    assert "Traces stored and report indexed in .niyamic-ai/store" in out
+    batches = list((work / ".niyamic-ai" / "store" / "batches").glob("*.parquet"))
     assert len(batches) == 2  # one batch file per run of 80 traces
-    assert not list((work / ".niyam" / "store").glob("*.parquet"))
+    assert not list((work / ".niyamic-ai" / "store").glob("*.parquet"))
 
     assert main(["index", "reports"]) == 0
     assert "Indexed: 3 report(s)" in capsys.readouterr().out
@@ -351,7 +351,7 @@ def test_compact_packs_single_files(tmp_path):
 
 def test_mixed_layouts_and_validation(tmp_path):
     traces = make_traces(2)
-    old = ParquetTraceStore(tmp_path, layout="single").put(traces[0])  # Niyam 0.4 store
+    old = ParquetTraceStore(tmp_path, layout="single").put(traces[0])  # Niyamic-ai 0.4 store
     store = ParquetTraceStore(tmp_path)
     new = store.put(traces[1])
     store.flush()
@@ -377,7 +377,7 @@ def test_cli_store_stats_and_compact(tmp_path, capsys):
     for t in make_traces(5):
         single.put(t)
     assert main(["store", "stats", "--store", str(tmp_path)]) == 0
-    assert "single-file: 5 trace(s)  (run `niyam store compact`" in capsys.readouterr().out
+    assert "single-file: 5 trace(s)  (run `niyamic-ai store compact`" in capsys.readouterr().out
     assert main(["store", "compact", "--store", str(tmp_path), "--batch-size", "2"]) == 0
     assert "Packed 5 single-file trace(s) into 3 batch file(s)" in capsys.readouterr().out
     assert main(["store", "stats", "--store", str(tmp_path)]) == 0

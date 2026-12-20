@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from niyam.odd.ontology import BUNDLED, load_ontology
-from niyam.odd.resolve import Candidate, ExactResolver
-from niyam.odd.shortlist import Shortlister
-from niyam.odd.skill import write_skill
+from niyamic_ai.odd.ontology import BUNDLED, load_ontology
+from niyamic_ai.odd.resolve import Candidate, ExactResolver
+from niyamic_ai.odd.shortlist import Shortlister
+from niyamic_ai.odd.skill import write_skill
 
 ROOT = Path(__file__).resolve().parents[2]
 

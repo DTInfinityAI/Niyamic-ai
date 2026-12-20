@@ -18,9 +18,9 @@ sys.path.insert(0, str(HERE.parent / "home_robot"))
 
 from policy import CautiousNavigator  # noqa: E402
 
-from niyam.backends import HomeNavSim  # noqa: E402
-from niyam.odd import load_odd  # noqa: E402
-from niyam.sampler import MonteCarloSampler  # noqa: E402
+from niyamic_ai.backends import HomeNavSim  # noqa: E402
+from niyamic_ai.odd import load_odd  # noqa: E402
+from niyamic_ai.sampler import MonteCarloSampler  # noqa: E402
 
 
 def main() -> None:

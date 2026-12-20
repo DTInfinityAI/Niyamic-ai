@@ -4,7 +4,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "niyam-ai"  # import name: niyam ("niyam" on PyPI is an unrelated project)
+name = "niyamic-ai"  # import name: niyamic_ai
 version = "0.8.0"
 description = "Policy evaluation harness for physical AI"
 readme = "README.md"
@@ -32,39 +32,39 @@ llm = ["anthropic>=0.40"]
 laya = ["laya>=0.3.24"]  # local ontology resolver; pulls in PyTorch
 sign = ["cryptography>=41"]
 store = ["duckdb>=1.0", "pyarrow>=14"]
-mcp = ["mcp>=2.3,<3"]  # the Niyam MCP server, and the client for the MATLAB MCP server
+mcp = ["mcp>=2.3,<3"]  # the Niyamic-ai MCP server, and the client for the MATLAB MCP server
 gui = ["mcp>=2.3,<3", "pypdf>=5"]  # web GUI; mcp brings Starlette, Uvicorn, pydantic, multipart
 matlab = ["mcp>=2.3,<3"]  # the matlab_mcp backend (MATLAB itself is installed separately)
 azure = ["azure-ai-projects>=2.8,<3", "azure-identity>=1.17"]  # deploy/foundry scripts
-langgraph = ["langgraph>=1.0"]  # NiyamNode, examples/langgraph_agent
+langgraph = ["langgraph>=1.0"]  # NiyamicAiNode, examples/langgraph_agent
 langfuse = ["langfuse>=3"]  # LangfuseExporter
 otel = ["opentelemetry-api>=1.20"]  # OTelExporter
-pipecat = ["pipecat-ai>=0.0.80"]  # NiyamProcessor
+pipecat = ["pipecat-ai>=0.0.80"]  # NiyamicAiProcessor
 redact = ["presidio-analyzer>=2.2"]  # optional name/address recognisers
 dev = ["pytest>=7", "ruff>=0.4", "hypothesis>=6", "pytest-cov>=4", "mypy>=1.8", "pip-audit>=2.7", "cyclonedx-bom>=4", "pre-commit>=3"]
 
 [project.scripts]
-niyam = "niyam.cli:main"
-niyam-mcp = "niyam.mcp.server:main"
-niyam-gui = "niyam.gui.app:main"
-niyam-matlab-worker = "niyam.backends.matlab_mcp.worker:main"
+niyamic-ai = "niyamic_ai.cli:main"
+niyamic-ai-mcp = "niyamic_ai.mcp.server:main"
+niyamic-ai-gui = "niyamic_ai.gui.app:main"
+niyamic-ai-matlab-worker = "niyamic_ai.backends.matlab_mcp.worker:main"
 
 [project.urls]
 Homepage = "https://github.com/DTInfinityAI/Niyamic-ai"
 
 [tool.setuptools.packages.find]
-include = ["niyam*"]
+include = ["niyamic_ai*"]
 
 [tool.setuptools.package-data]
-"niyam.spec" = ["*.json", "*.sql", "*.yaml"]
-"niyam.envbuild" = ["templates/*/*.m"]
-"niyam.gui" = ["static/*"]
-"niyam.signals" = ["catalogues/*.yaml"]
-"niyam.packs" = ["*/*.yaml"]
+"niyamic_ai.spec" = ["*.json", "*.sql", "*.yaml"]
+"niyamic_ai.envbuild" = ["templates/*/*.m"]
+"niyamic_ai.gui" = ["static/*"]
+"niyamic_ai.signals" = ["catalogues/*.yaml"]
+"niyamic_ai.packs" = ["*/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "examples/quickstart"]
-markers = ["matlab: needs a real MATLAB MCP server (set NIYAM_MATLAB_MCP to its command)"]
+markers = ["matlab: needs a real MATLAB MCP server (set NIYAMIC_AI_MATLAB_MCP to its command)"]
 filterwarnings = ["ignore:typing.io is deprecated:DeprecationWarning"]
 
 [tool.ruff]
@@ -76,5 +76,5 @@ select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["B027"]  # optional hooks on abstract base classes are intentional
 
 [tool.ruff.lint.per-file-ignores]
-"niyam/demo.py" = ["E501"]  # the demo conversation reads better unwrapped
+"niyamic_ai/demo.py" = ["E501"]  # the demo conversation reads better unwrapped
 "examples/callcentre_bfsi/make_dataset.py" = ["E501", "E702"]  # phrase tables and scripts

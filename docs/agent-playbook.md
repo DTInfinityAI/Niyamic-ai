@@ -1,19 +1,19 @@
 # Agent playbook
 
-How an AI agent should use the Niyam MCP server, and the rules it must keep. Point the
+How an AI agent should use the Niyamic-ai MCP server, and the rules it must keep. Point the
 agent's system prompt at this page, or use the server's `evaluate_policy` prompt.
 
 ## The rules
 
-1. **The verdict is Niyam's.** Report `PASS`, `FAIL` or `INCONCLUSIVE` exactly as
-   `niyam_job_result` returns it, with its failure-probability bounds and the report digest.
+1. **The verdict is Niyamic-ai's.** Report `PASS`, `FAIL` or `INCONCLUSIVE` exactly as
+   `niyamic_ai_job_result` returns it, with its failure-probability bounds and the report digest.
    - Never round a borderline result up.
    - Never call `INCONCLUSIVE` "probably fine".
    - Never compute a verdict yourself from traces.
 2. **A verdict holds only inside its ODD.** Say which domain it covers. If the user asks
    about conditions outside it, say the verdict does not cover them.
 3. **Humans approve ODDs.** You cannot create approval tokens. Ask for one and wait.
-4. **Run only registered policies.** Names come from `niyam://policies`. If the policy the
+4. **Run only registered policies.** Names come from `niyamic-ai://policies`. If the policy the
    user means is not there, ask them to register it.
 5. **Placeholders limit meaning.** If the environment's note says model constants are
    placeholders, repeat that next to the verdict.
@@ -25,20 +25,20 @@ agent's system prompt at this page, or use the server's `evaluate_policy` prompt
 
 | Step | Call | Notes |
 | --- | --- | --- |
-| 1. See what can run | read `niyam://policies` | |
-| 2. Describe the domain | `niyam_ontology_resolve`, then `niyam_author_odd` or `niyam_validate` | Ground parameters in a bundled ontology (`core`, `battery`) |
-| 3. Get it approved | ask the human to run `niyam approve ODD_ID`; then `niyam_approve_odd` | Show the parameters while you ask |
-| 4. Write the specs | `niyam_validate` with `specs` | One spec per requirement; severities `critical`, `major` or `minor` |
-| 5. Size the run | `niyam_plan` | For example, p ≤ 0.01 at 95% needs 299 failure-free runs |
-| 6. Build the model | `niyam_build_environment` | MATLAB backends only; returns `env_hash` |
-| 7. Run | `niyam_run` | Returns a `job_id` at once |
-| 8. Wait | `niyam_job_status` | Poll every 10–30 s; report progress |
-| 9. Read | `niyam_job_result`, `niyam_test_report`, `niyam_verify_report` | Cite the digest |
+| 1. See what can run | read `niyamic-ai://policies` | |
+| 2. Describe the domain | `niyamic_ai_ontology_resolve`, then `niyamic_ai_author_odd` or `niyamic_ai_validate` | Ground parameters in a bundled ontology (`core`, `battery`) |
+| 3. Get it approved | ask the human to run `niyamic-ai approve ODD_ID`; then `niyamic_ai_approve_odd` | Show the parameters while you ask |
+| 4. Write the specs | `niyamic_ai_validate` with `specs` | One spec per requirement; severities `critical`, `major` or `minor` |
+| 5. Size the run | `niyamic_ai_plan` | For example, p ≤ 0.01 at 95% needs 299 failure-free runs |
+| 6. Build the model | `niyamic_ai_build_environment` | MATLAB backends only; returns `env_hash` |
+| 7. Run | `niyamic_ai_run` | Returns a `job_id` at once |
+| 8. Wait | `niyamic_ai_job_status` | Poll every 10–30 s; report progress |
+| 9. Read | `niyamic_ai_job_result`, `niyamic_ai_test_report`, `niyamic_ai_verify_report` | Cite the digest |
 
 ## Writing specs from requirements
 
 Translate each requirement into one STL formula over the environment's signals. Read the
-signals from the ontology (`niyam://ontology/battery`: the `battery_signals` group).
+signals from the ontology (`niyamic-ai://ontology/battery`: the `battery_signals` group).
 
 | Requirement | Spec |
 | --- | --- |
@@ -53,9 +53,9 @@ performance goals, which are reported but do not decide the verdict.
 
 > **User:** Is the tuned charge controller safe for cold-water charging?
 >
-> **Agent:** Calls `niyam_plan(max_failure_prob=0.05)`: 59 runs needed. Validates the
+> **Agent:** Calls `niyamic_ai_plan(max_failure_prob=0.05)`: 59 runs needed. Validates the
 > battery ODD and specs. Asks: "Please approve ODD 237a7123d8f24c7c (11 parameters, ambient
-> −10 to 40 °C) with `niyam approve 237a7123d8f24c7c`." Gets the token, approves, builds the
+> −10 to 40 °C) with `niyamic-ai approve 237a7123d8f24c7c`." Gets the token, approves, builds the
 > environment, runs `bms-tuned` with 300 runs and polls until the job is done.
 >
 > **Agent:** "**PASS** within ODD battery-bms-charging 0.1.0: no critical violation in 300

@@ -1,13 +1,13 @@
 # Runtime monitors
 
 The specs a policy is tested against can also run on the robot, flagging violations as
-they happen. `niyam.monitor.RuntimeMonitor` evaluates specs online with RTAMT.
+they happen. `niyamic_ai.monitor.RuntimeMonitor` evaluates specs online with RTAMT.
 
 <p align="center"><img src="diagrams/runtime-monitors.png" alt="Runtime monitors: monitorable specs, the per-sample monitoring loop and safe stop" width="784"></p>
 
 ```python
-from niyam.metrics import load_specs
-from niyam.monitor import RuntimeMonitor
+from niyamic_ai.metrics import load_specs
+from niyamic_ai.monitor import RuntimeMonitor
 
 monitor = RuntimeMonitor(load_specs("specs.yaml"), dt=0.1, skip_unmonitorable=True)
 

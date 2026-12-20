@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from niyam.odd import ODDValidationError, check_odd
-from niyam.odd.authoring import draft_odd
+from niyamic_ai.odd import ODDValidationError, check_odd
+from niyamic_ai.odd.authoring import draft_odd
 
 
 def param(**overrides):

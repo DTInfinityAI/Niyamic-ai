@@ -16,10 +16,10 @@ pytest.importorskip("pydantic")
 
 from starlette.testclient import TestClient  # noqa: E402
 
-from niyam.gui.app import create_app  # noqa: E402
-from niyam.mcp.approval import approval_token  # noqa: E402
-from niyam.mcp.service import NiyamService  # noqa: E402
-from niyam.mcp.workspace import Workspace  # noqa: E402
+from niyamic_ai.gui.app import create_app  # noqa: E402
+from niyamic_ai.mcp.approval import approval_token  # noqa: E402
+from niyamic_ai.mcp.service import NiyamicAiService  # noqa: E402
+from niyamic_ai.mcp.workspace import Workspace  # noqa: E402
 
 HOME = Path(__file__).resolve().parents[2] / "examples" / "home_robot"
 KEY = "approval-key-for-tests-0123456789"
@@ -28,8 +28,8 @@ TOKEN = "gui-token-for-tests-0123456789abcdef0123"
 
 @pytest.fixture
 def workspace(tmp_path, monkeypatch):
-    monkeypatch.setenv("NIYAM_APPROVAL_KEY", KEY)
-    monkeypatch.setenv("NIYAM_SECRETS_FILE", str(tmp_path / "none.env"))
+    monkeypatch.setenv("NIYAMIC_AI_APPROVAL_KEY", KEY)
+    monkeypatch.setenv("NIYAMIC_AI_SECRETS_FILE", str(tmp_path / "none.env"))
     shutil.copy(HOME / "policy.py", tmp_path / "policy.py")
     (tmp_path / "policies.yaml").write_text(yaml.safe_dump({"policies": {"navigator": {
         "factory": "policy.py:make_policy", "version": "2.0",
@@ -39,7 +39,7 @@ def workspace(tmp_path, monkeypatch):
 
 @pytest.fixture
 def service(workspace):
-    svc = NiyamService(Workspace(workspace))
+    svc = NiyamicAiService(Workspace(workspace))
     yield svc
     svc.close()
 
@@ -77,7 +77,7 @@ def run_job(client, odd_id, specs_id, runs=30):
 
 def test_page_and_security_headers(client):
     r = client.get("/")
-    assert r.status_code == 200 and "<title>Niyam</title>" in r.text
+    assert r.status_code == 200 and "<title>Niyamic-ai</title>" in r.text
     csp = r.headers["content-security-policy"]
     assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp
     assert r.headers["x-content-type-options"] == "nosniff"
@@ -165,7 +165,7 @@ def test_upload_reports_verified(client, service, tmp_path):
 
     other_root = tmp_path / "other"
     other_root.mkdir()
-    other = NiyamService(Workspace(other_root))
+    other = NiyamicAiService(Workspace(other_root))
     try:
         c2 = TestClient(create_app(other), base_url="http://127.0.0.1")
         r = upload(c2, "report.json", json.dumps(report).encode())

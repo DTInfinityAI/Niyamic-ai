@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# systemd unit for the Niyamic-ai MATLAB worker on the MATLAB VM (hosting option b).
+# Install: copy to /etc/systemd/system/, fill in <...>, then
+#   systemctl daemon-reload && systemctl enable --now niyamic-ai-matlab-worker
+[Unit]
+Description=Niyamic-ai MATLAB worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=niyamic-ai
+Group=niyamic-ai
+WorkingDirectory=/srv/niyamic-ai-worker
+# Written by your Key Vault fetch at boot, mode 0600: NIYAMIC_AI_WORKER_TOKEN=...
+EnvironmentFile=/etc/niyamic_ai/worker-secrets.env
+Environment=NIYAMIC_AI_MATLAB_MCP="/opt/matlab-mcp-server/matlab-mcp-server --matlab-root=/usr/local/MATLAB/<release> --matlab-session-mode=new --matlab-display-mode=nodesktop --disable-telemetry=true"
+Environment=MLM_LICENSE_FILE=<port>@<licence-server>
+ExecStart=/srv/niyamic-ai-worker/.venv/bin/niyamic-ai-matlab-worker --host <vm-private-ip> --port 8766 \
+    --tls-cert /etc/niyamic_ai/worker.crt --tls-key /etc/niyamic_ai/worker.key \
+    --envs-dir /srv/niyamic-ai-worker/envs
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

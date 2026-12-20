@@ -2,9 +2,9 @@ flowchart TD
     subgraph author ["Write and validate the ODD"]
         direction LR
         human["Written by hand"] --> odd["ODD document<br/>odd.yaml"]
-        drafted["niyam author<br/>ontology-resolved draft"] --> odd
+        drafted["niyamic-ai author<br/>ontology-resolved draft"] --> odd
         logs["Field logs"] --> odd
-        odd --> validate{"niyam validate<br/>schema, then semantics"}
+        odd --> validate{"niyamic-ai validate<br/>schema, then semantics"}
         validate -->|"--strict: drafted parameters<br/>need approved: true"| approve["Human approval"]
         odd -.->|"grounding.runtime"| runtime["On-robot source<br/>of each value"]
         odd -.->|"odd_sha256"| report[("Evidence report")]

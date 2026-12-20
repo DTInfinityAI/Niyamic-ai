@@ -1,6 +1,6 @@
 # Verdicts and statistics
 
-Niyam answers one question: *is the probability that a run fails low enough, and how sure
+Niyamic-ai answers one question: *is the probability that a run fails low enough, and how sure
 are we?* "Low enough" is `max_failure_prob`; "how sure" is `confidence`.
 
 ```yaml
@@ -15,7 +15,7 @@ verdict:
 
 ## Decision rule
 
-From the runs, Niyam computes a failure-probability estimate with a one-sided lower bound
+From the runs, Niyamic-ai computes a failure-probability estimate with a one-sided lower bound
 `L` and upper bound `U` at `confidence`:
 
 | Verdict | Condition | Meaning |
@@ -39,7 +39,7 @@ With zero failures, the upper bound falls below `p` after `ln(1 − confidence) 
 runs (the "rule of three" gives ≈ `3 / p` at 95%):
 
 ```console
-$ niyam plan --max-failure-prob 0.01
+$ niyamic-ai plan --max-failure-prob 0.01
 299 failure-free runs are needed to show failure probability <= 0.01 with 95% confidence.
 ```
 

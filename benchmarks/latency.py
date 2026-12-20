@@ -20,8 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from niyam.packs import pack_path  # noqa: E402
-from niyam.rules import load_pack  # noqa: E402
+from niyamic_ai.packs import pack_path  # noqa: E402
+from niyamic_ai.rules import load_pack  # noqa: E402
 
 LENGTHS = (16, 128, 1024, 4096)
 CHARS_PER_TURN = 43  # mean turn length in the BFSI synthetic dataset (42.5 chars)

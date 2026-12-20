@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Run the BFSI regression suite and (optionally) the LLM-as-judge baseline.
 
-    python examples/callcentre_bfsi/evaluate.py                  # Niyam, offline, no keys
+    python examples/callcentre_bfsi/evaluate.py                  # Niyamic-ai, offline, no keys
     python examples/callcentre_bfsi/evaluate.py --judge --limit 50 --mode per_turn
 
 Writes results/report.json and results/report.md. Exits 1 if a hard-block rule
@@ -15,10 +15,10 @@ import json
 import sys
 from pathlib import Path
 
-from niyam.evaluation import evaluate, score
-from niyam.packs import pack_path
-from niyam.rules import load_pack
-from niyam.signals import KeywordProvider, StaticProvider, load_catalogue
+from niyamic_ai.evaluation import evaluate, score
+from niyamic_ai.packs import pack_path
+from niyamic_ai.rules import load_pack
+from niyamic_ai.signals import KeywordProvider, StaticProvider, load_catalogue
 
 HERE = Path(__file__).resolve().parent
 
@@ -37,24 +37,24 @@ def main() -> int:
     ap.add_argument("--mode", default="transcript", choices=["transcript", "per_turn"])
     ap.add_argument("--model", default=None)
     ap.add_argument("--claude-signals", action="store_true",
-                    help="also run Niyam with Claude answering the signal questions per turn")
+                    help="also run Niyamic-ai with Claude answering the signal questions per turn")
     a = ap.parse_args()
 
     convs = load(Path(a.data), a.limit)
     pack = load_pack(pack_path("bfsi"))
     cat = load_catalogue("bfsi")
     reports = [evaluate(convs, pack, lambda: KeywordProvider(cat),
-                        system=f"Niyam (keyword signals, offline) - {Path(a.data).stem}"),
+                        system=f"Niyamic-ai (keyword signals, offline) - {Path(a.data).stem}"),
                evaluate(convs, pack, lambda: StaticProvider(cat),
-                        system="Niyam with oracle signals (isolates the monitor)")]
+                        system="Niyamic-ai with oracle signals (isolates the monitor)")]
     if a.claude_signals:
-        from niyam.signals.claude import ClaudeProvider
+        from niyamic_ai.signals.claude import ClaudeProvider
 
         reports.append(evaluate(convs, pack, lambda: ClaudeProvider(cat),
-                                system="Niyam (Claude Haiku signals)"))
+                                system="Niyamic-ai (Claude Haiku signals)"))
     extra = {}
     if a.judge:
-        from niyam.baselines.llm_judge import DEFAULT_MODEL, LLMJudge
+        from niyamic_ai.baselines.llm_judge import DEFAULT_MODEL, LLMJudge
 
         judge = LLMJudge(pack, model=a.model or DEFAULT_MODEL)
         rows, lat, tin, tout, errors = [], [], 0, 0, 0

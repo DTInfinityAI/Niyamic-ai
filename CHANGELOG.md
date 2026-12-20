@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Niyam are listed here. The format follows
+All notable changes to Niyamic-ai are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/).
 
@@ -8,29 +8,29 @@ All notable changes to Niyam are listed here. The format follows
 
 ### Changed
 
-- **Project named Niyam-AI**: package `niyam`, PyPI distribution `niyam-ai`, commands
-  `niyam*`, environment variables `NIYAM_*`, workspace `.niyam/`.
-- **Licence: Apache-2.0**, copyright DTInfinityAI and the Niyam contributors. A short-lived
+- **Project named Niyamic-ai**: package `niyamic-ai`, PyPI distribution `niyamic-ai`, commands
+  `niyamic-ai*`, environment variables `NIYAMIC_AI_*`, workspace `.niyamic-ai/`.
+- **Licence: Apache-2.0**, copyright DTInfinityAI and the Niyamic-ai contributors. A short-lived
   proprietary licence on the development branch was reverted before release. Every source
   file carries an SPDX header; `NOTICE` lists third-party components; `SECURITY.md` and
   `CODE_OF_CONDUCT.md` added.
 
 ### Added
 
-- **Temporal guardrails for conversational agents**, now the main use of Niyam:
-  - `niyam.core`, an online STL monitor with interval robustness. Each rule is satisfied,
+- **Temporal guardrails for conversational agents**, now the main use of Niyamic-ai:
+  - `niyamic_ai.core`, an online STL monitor with interval robustness. Each rule is satisfied,
     violated or pending, and violations are detected at the earliest turn. Windows are in
     turns or seconds.
-  - YAML rule packs (`niyam rules` validates and lints them).
+  - YAML rule packs (`niyamic-ai rules` validates and lints them).
   - Signal providers: mock, keyword, OpenJev (with a licence guard) and Claude.
   - Redaction for Indian identifiers.
-  - Hash-chained decision traces (`niyam verify` replays them).
-  - `Guard` and `niyam demo`.
-- `Guard.quick`, `niyam.rule` and `MockProvider`: a 10-line quickstart with no API keys.
-- `niyam.testing.assert_holds` and `assert_violates`, for testing agent conversations in
+  - Hash-chained decision traces (`niyamic-ai verify` replays them).
+  - `Guard` and `niyamic-ai demo`.
+- `Guard.quick`, `niyamic_ai.rule` and `MockProvider`: a 10-line quickstart with no API keys.
+- `niyamic_ai.testing.assert_holds` and `assert_violates`, for testing agent conversations in
   pytest.
-- Adapters: LangGraph `NiyamNode`, Pipecat `NiyamProcessor`, Claude Agent SDK
-  `NiyamHooks`.
+- Adapters: LangGraph `NiyamicAiNode`, Pipecat `NiyamicAiProcessor`, Claude Agent SDK
+  `NiyamicAiHooks`.
 - Exporters: Langfuse, OpenTelemetry and JSON. None of them send message text.
 - `examples/callcentre_bfsi`: six rules, a synthetic dataset (main and paraphrase splits),
   a red-team suite, an evaluation with an LLM-judge baseline harness, and a notebook.
@@ -52,7 +52,7 @@ All notable changes to Niyam are listed here. The format follows
 
 ### Added (physical AI)
 
-- Web GUI (`niyam gui`, `niyam-gui`, `[gui]` extra). It is a single-page app with no
+- Web GUI (`niyamic-ai gui`, `niyamic-ai-gui`, `[gui]` extra). It is a single-page app with no
   third-party scripts and a strict CSP. It can:
   - upload ODDs, specs and reports (tampered reports are rejected);
   - approve ODDs with a reviewer's token;
@@ -61,7 +61,7 @@ All notable changes to Niyam are listed here. The format follows
   - view reports: the verdict, bounds, a per-spec interval chart against the target, every
     run, and digest and signature checks.
 
-  It has light and dark themes, binds to localhost by default and needs `NIYAM_GUI_TOKEN`
+  It has light and dark themes, binds to localhost by default and needs `NIYAMIC_AI_GUI_TOKEN`
   elsewhere. It shares the MCP server's workspace and rules.
 - GUI **Documents** library: upload files or whole folders (structure kept, drag and drop or
   folder picker), browse a folder tree, preview, download, delete, and search full text.
@@ -78,12 +78,12 @@ All notable changes to Niyam are listed here. The format follows
   *Battery Equivalent Circuit* block in a Simulink model built in memory. The model is
   stepped in fast restart, with the same controller, measurements and noise as the ECM.
 - The Simscape plant reads every toolbox identifier from a validated `simscape_names` data
-  map (defaults in `niyam/envbuild/simscape.py`). It is **unverified**: two model tests gate
+  map (defaults in `niyamic_ai/envbuild/simscape.py`). It is **unverified**: two model tests gate
   every run on it:
   - preflight checks all names against the installed blocks and lists what they offer;
   - the plant must agree with the ECM reference within tolerance.
 - `examples/battery_bms/run_tuned_simscape.yaml`, and an opt-in real-MATLAB test
-  (`NIYAM_MATLAB_SIMSCAPE=1 pytest -m matlab`).
+  (`NIYAMIC_AI_MATLAB_SIMSCAPE=1 pytest -m matlab`).
 - CI job `matlab-templates`: GNU Octave parses every generated `.m` file and runs the ECM
   model, which must match the Python reference to machine precision.
 
@@ -92,7 +92,7 @@ All notable changes to Niyam are listed here. The format follows
 - ECM thermal model: the RC branch now dissipates `V1²/R1` (V1 averaged over the step),
   not `I²·R1`. Only transients change; the example verdicts and margins are unchanged.
 - Environment template version 2: the controller and load profiles moved to their own files
-  (`niyam_bms_controller.m`, `niyam_load_shape.m`), shared by both plants. Bundles carry
+  (`niyamic_ai_bms_controller.m`, `niyamic_ai_load_shape.m`), shared by both plants. Bundles carry
   both models' templates, and `params.json` names its model tests (`model_tests`).
   Rebuilt bundles get new hashes.
 
@@ -100,7 +100,7 @@ All notable changes to Niyam are listed here. The format follows
 
 ### Changed
 
-- Branding: authors, copyright, NOTICE and repository URLs updated. Schema `$id`s are now URNs (`urn:niyam:spec:...`). CI runs
+- Branding: authors, copyright, NOTICE and repository URLs updated. Schema `$id`s are now URNs (`urn:niyamic-ai:spec:...`). CI runs
   `scripts/check_branding.sh`, which fails on previous names in tracked files.
 - ODD spec 0.5.0 (additive): top-level `ontology` (a bundled pack or a path), parameter
   `ontology_ref`, and `grounding` keys for any backend. Validation gains an ontology pass.
@@ -114,26 +114,26 @@ All notable changes to Niyam are listed here. The format follows
 
 - `battery` ontology pack: 11 BMS test parameters grounded to the MATLAB model, and 6
   signals. Its rendered skill is in `skills/ontology-battery/`.
-- **MCP server** (`niyam-mcp`, `niyam mcp serve`):
-  - tools: `niyam_ontology_resolve`, `niyam_author_odd`, `niyam_validate`,
-    `niyam_approve_odd`, `niyam_build_environment`, `niyam_run`, `niyam_job_status`,
-    `niyam_job_result`, `niyam_test_report`, `niyam_verify_report` and `niyam_plan`;
-  - resources: `niyam://ontology|odd|env|report/...` and `niyam://policies`;
+- **MCP server** (`niyamic-ai-mcp`, `niyamic-ai mcp serve`):
+  - tools: `niyamic_ai_ontology_resolve`, `niyamic_ai_author_odd`, `niyamic_ai_validate`,
+    `niyamic_ai_approve_odd`, `niyamic_ai_build_environment`, `niyamic_ai_run`, `niyamic_ai_job_status`,
+    `niyamic_ai_job_result`, `niyamic_ai_test_report`, `niyamic_ai_verify_report` and `niyamic_ai_plan`;
+  - resources: `niyamic-ai://ontology|odd|env|report/...` and `niyamic-ai://policies`;
   - the `evaluate_policy` prompt.
 - How the MCP server works:
   - transports: stdio, and streamable HTTP on 127.0.0.1 with a bearer token or Entra ID auth;
   - async jobs in SQLite that survive restarts, one at a time by default;
   - a `policies.yaml` allowlist;
-  - out-of-band ODD approval with HMAC tokens (`niyam approve`);
+  - out-of-band ODD approval with HMAC tokens (`niyamic-ai approve`);
   - unknown arguments rejected, state-changing tools annotated for approval, and redacted
     logging.
-- `niyam/envbuild`: content-hashed environment bundles generated from templates (MATLAB ECM
-  cell model, batch driver, model unit tests), and `niyam env build`.
+- `niyamic_ai/envbuild`: content-hashed environment bundles generated from templates (MATLAB ECM
+  cell model, batch driver, model unit tests), and `niyamic-ai env build`.
 - `matlab_mcp` backend: an MCP client to the MATLAB MCP server.
   - Runs scenarios in batches and records the MATLAB release and toolboxes.
   - Runs model unit tests before the policy, and records per-scenario errors.
   - Passes only allowlisted environment variables to the server.
-- Niyam MATLAB worker (`niyam-matlab-worker`), for MATLAB on another machine. It serves a
+- Niyamic-ai MATLAB worker (`niyamic-ai-matlab-worker`), for MATLAB on another machine. It serves a
   data-only HTTPS API, rebuilds bundles from its own templates, and refuses hash mismatches.
   The MATLAB MCP server itself is never on the network.
 - `examples/battery_bms`: a BMS charge controller with three configs:
@@ -141,11 +141,11 @@ All notable changes to Niyam are listed here. The format follows
   - the retuned controller, which PASSes;
   - a rare-event config with importance sampling.
 - A fake MATLAB MCP server in `tests/fakes/` for CI.
-- `niyam test` (expected verdicts, JUnit XML, signing), `niyam/ledger/junit.py`, and
-  `niyam.testing.assert_verdict` for pytest.
-- `niyam/runner.py`: the single evaluation path behind `niyam run`, `niyam test` and MCP
+- `niyamic-ai test` (expected verdicts, JUnit XML, signing), `niyamic_ai/ledger/junit.py`, and
+  `niyamic_ai.testing.assert_verdict` for pytest.
+- `niyamic_ai/runner.py`: the single evaluation path behind `niyamic-ai run`, `niyamic-ai test` and MCP
   jobs.
-- `.github/workflows/niyam-gate.yml`: a reusable CI gate that writes JUnit, the evidence
+- `.github/workflows/niyamic-ai-gate.yml`: a reusable CI gate that writes JUnit, the evidence
   artifact and a job summary.
 - `deploy/foundry`, for hosting option (b): Container Apps plus a MATLAB VM worker.
   - a Dockerfile and a Container Apps spec;
@@ -166,17 +166,17 @@ All notable changes to Niyam are listed here. The format follows
   with units, bounds, a distribution and grounding. Roots are the ODD categories. The
   bundled `core` ontology is now a tree of 31 parameters in 18 groups. Flat 0.6 ontologies
   still load.
-- `niyam ontology validate` enforces at most 15 children per node (`max_children`), which
+- `niyamic-ai ontology validate` enforces at most 15 children per node (`max_children`), which
   leaves room for "none" in Laya's option budget. CI runs it on the core ontology.
-- `niyam ontology regroup`: when a node has more than 15 children, Claude proposes
-  intermediate groups. Niyam validates the proposal and sends problems back for a retry
+- `niyamic-ai ontology regroup`: when a node has more than 15 children, Claude proposes
+  intermediate groups. Niyamic-ai validates the proposal and sends problems back for a retry
   (taken ids, a child in two groups, groups of fewer than 2 or more than 15 children, still
   over the limit). It then writes the groups as `status: draft`, with their members moved
   under them, for a human to approve.
-- `niyam ontology render` generates an LLM skill from the ontology: `SKILL.md` (naming
+- `niyamic-ai ontology render` generates an LLM skill from the ontology: `SKILL.md` (naming
   conventions, units, distributions, grounding, branches, worked examples) and
   `references/<branch>.md`. The rendered core skill is committed in
-  `skills/ontology-core/`, and CI fails if it is stale. `niyam author` sends `SKILL.md` with
+  `skills/ontology-core/`, and CI fails if it is stale. `niyamic-ai author` sends `SKILL.md` with
   extraction and only the touched branches' references with miss authoring, and records
   `skill_sha256` in the ODD.
 - `laya-tree` resolver: Laya walks the tree level by level with a beam (keeps the
@@ -184,18 +184,18 @@ All notable changes to Niyam are listed here. The format follows
   below a group becomes the new entry's placement (`resolution.path`,
   `resolution.placement`, `provenance.ontology_parent`). Loads fine-tuned checkpoints from
   a directory.
-- Approval log (`niyam ontology log`, also written by `niyam ontology add`): phrase → leaf
+- Approval log (`niyamic-ai ontology log`, also written by `niyamic-ai ontology add`): phrase → leaf
   records with the resolver's original decision. New entries are logged as "none" at their
-  group, with a snapshot of the options shown at the time. `niyam ontology paraphrase` adds
+  group, with a snapshot of the options shown at the time. `niyamic-ai ontology paraphrase` adds
   synthetic paraphrases tagged `source: synthetic`.
-- Laya fine-tuning (`niyam.finetune`, see `docs/laya-finetuning.md`):
-  - `niyam laya dataset`: one example per tree level from the current tree, with a stable
+- Laya fine-tuning (`niyamic_ai.finetune`, see `docs/laya-finetuning.md`):
+  - `niyamic-ai laya dataset`: one example per tree level from the current tree, with a stable
     train/held-out split, held-out data from human approvals only, and no paraphrase of a
     held-out phrase in training.
-  - `niyam laya items`: tokenizes rows into the training-item format of Laya's fine-tuning
+  - `niyamic-ai laya items`: tokenizes rows into the training-item format of Laya's fine-tuning
     script.
-  - `niyam laya eval`: a promotion gate on per-level accuracy and calibration.
-  - `niyam laya due`: says when retraining is due.
+  - `niyamic-ai laya eval`: a promotion gate on per-level accuracy and calibration.
+  - `niyamic-ai laya due`: says when retraining is due.
 
 ### Changed
 
@@ -207,18 +207,18 @@ All notable changes to Niyam are listed here. The format follows
 
 ### Added
 
-- Ontology-resolved ODD authoring. `niyam author` runs LLM → shortlist → resolver → LLM:
+- Ontology-resolved ODD authoring. `niyamic-ai author` runs LLM → shortlist → resolver → LLM:
   Claude extracts candidate parameters with ranges, an embedding shortlist keeps the top-k
   ontology entries per candidate, a resolver picks the matching entry or `none` with a
   probability, and Claude writes definitions only for the misses (flagged
   `new_ontology_entry`). Matched parameters take the ontology's name, unit, bounds,
   distribution and grounding. See [docs/ontology.md](docs/ontology.md).
-- Resolver plug-ins (`niyam.odd.resolve`): `exact` (string match on names and synonyms),
-  `laya` (the open-weight Laya decision model run locally, `pip install "niyam[laya]"`, no
+- Resolver plug-ins (`niyamic_ai.odd.resolve`): `exact` (string match on names and synonyms),
+  `laya` (the open-weight Laya decision model run locally, `pip install "niyamic-ai[laya]"`, no
   API key), `llm` (Claude, one call for all candidates), or `module:attribute`.
-- Parameter ontologies (`niyam.odd.ontology`): a versioned schema
-  (`niyam schema ontology`), a bundled `core` ontology with 31 entries, and
-  `niyam ontology list` / `niyam ontology add` to grow the ontology from approved ODDs.
+- Parameter ontologies (`niyamic_ai.odd.ontology`): a versioned schema
+  (`niyamic-ai schema ontology`), a bundled `core` ontology with 31 entries, and
+  `niyamic-ai ontology list` / `niyamic-ai ontology add` to grow the ontology from approved ODDs.
 - Shortlist embedders: `hashing` (local, no dependencies) or
   `sentence-transformers[:MODEL]`.
 
@@ -229,21 +229,21 @@ All notable changes to Niyam are listed here. The format follows
   `also_mentioned_as`. Reports embed the ODD, so the evidence shows why "murky water"
   became `turbidity`.
 - Parameters with `source: ontology` need human approval, like `source: llm`.
-- `niyam author` resolves against the `core` ontology with the `exact` resolver by default;
+- `niyamic-ai author` resolves against the `core` ontology with the `exact` resolver by default;
   `--ontology none` restores the 0.5 behaviour (Claude writes every parameter).
 
 ## [0.5.0] - 2026-10-02
 
 ### Added
 
-- Batched trace files: many traces per Parquet file in `.niyam/store/batches/`, one row per
+- Batched trace files: many traces per Parquet file in `.niyamic-ai/store/batches/`, one row per
   trace and signal, sorted by address with small row groups, content-addressed batch
   names. Addresses are unchanged (`trace_sha256`), so reports and the index need no
   change. In the home-robot example: 3 files and 7.5 MB instead of 2,962 files holding
   16.4 MB (35 MB of disk blocks).
-- `niyam store stats` and `niyam store compact` (packs Niyam 0.4 single-file traces into
+- `niyamic-ai store stats` and `niyamic-ai store compact` (packs Niyamic-ai 0.4 single-file traces into
   batches, verifying every trace before deleting its file).
-- `Store.flush()`; `niyam run --store` writes traces before the report that references them.
+- `Store.flush()`; `niyamic-ai run --store` writes traces before the report that references them.
 
 ### Changed
 
@@ -254,26 +254,26 @@ All notable changes to Niyam are listed here. The format follows
 
 ### Added
 
-- Evidence store (`pip install "niyam[store]"`, `niyam.store`): traces saved as Parquet in
+- Evidence store (`pip install "niyamic-ai[store]"`, `niyamic_ai.store`): traces saved as Parquet in
   a content-addressed store at the `trace_sha256` reports already record, verified on
   read; a `Store` interface with a local filesystem + DuckDB implementation.
-- Evidence index: a versioned star schema (`niyam/spec/index_v1.sql`) derived from
+- Evidence index: a versioned star schema (`niyamic_ai/spec/index_v1.sql`) derived from
   reports, with dimensions for ODD, policy version, spec, backend and scenario, and facts
   for verdicts, rollouts, per-spec robustness and feedback. Rebuildable from reports;
   modified reports are rejected and cannot displace genuine ones.
-- `niyam run --store`, `niyam index [--rebuild]`, `niyam history` (verdicts per policy
+- `niyamic-ai run --store`, `niyamic-ai index [--rebuild]`, `niyamic-ai history` (verdicts per policy
   version, grouped by test suite, regressions flagged, `--fail-on-regression` for CI) and
-  `niyam query`.
+  `niyamic-ai query`.
 - Run config keys `policy_name`, `policy_version` and `store`; `--policy-name` and
-  `--policy-version` on `niyam run`.
-- `trace_sink` option on `niyam.evaluate`.
+  `--policy-version` on `niyamic-ai run`.
+- `trace_sink` option on `niyamic_ai.evaluate`.
 - Home-robot release 1.2.0 config for the history demo.
 
 ## [0.3.0] - 2026-10-02
 
 ### Added
 
-- Improvement loop (`niyam improve`, `niyam.improve`): diagnose, collect feedback, build
+- Improvement loop (`niyamic-ai improve`, `niyamic_ai.improve`): diagnose, collect feedback, build
   a failure-focused curriculum, train, and re-certify candidate and incumbent on fresh
   held-out scenarios, promoting only when the candidate is no worse (with optional
   no-regression guards on specs such as task completion). Writes a sealed loop report
@@ -301,10 +301,10 @@ All notable changes to Niyam are listed here. The format follows
   evaluation, and task validation with SceneSmith's validator, exposed as `task_score`,
   `task_success` and `requirements_met` signals.
 - Scene prompt writers: template, and Claude (cached, recorded in the report).
-- `niyam.secrets`: keys from environment variables or a private secrets file; `Secret`
+- `niyamic_ai.secrets`: keys from environment variables or a private secrets file; `Secret`
   values that never print; fingerprints (`sha256`, `hmac`, `none`) in reports; redaction
   of logs, errors, subprocess output and reports; minimal subprocess environments.
-- `niyam secrets status` and `niyam secrets scan`; CI scans the repository for keys.
+- `niyamic-ai secrets status` and `niyamic-ai secrets scan`; CI scans the repository for keys.
 - Run configs: `credentials.fingerprint`; configs containing credentials are rejected.
 - Reports record backend settings, per-run backend details and credential fingerprints.
 - SceneSmith pick-and-place example.
@@ -313,7 +313,7 @@ All notable changes to Niyam are listed here. The format follows
 
 - The step-by-step simulator bridge is now `SceneClientBackend`; `SceneSmithBackend` is
   the SceneSmith pipeline.
-- HMAC signing and verification keys are read through `niyam.secrets`.
+- HMAC signing and verification keys are read through `niyamic_ai.secrets`.
 - Python modules referenced from run configs are loaded from the config's directory by
   path, so two configs with a same-named `policy.py` no longer collide.
 
@@ -323,7 +323,7 @@ All notable changes to Niyam are listed here. The format follows
 
 - ODD meta-schema `0.2.0` with semantic validation, safe constraint expressions, nominal
   distributions and provenance tracking.
-- LLM-assisted ODD authoring with Claude (`niyam author`, optional `llm` extra).
+- LLM-assisted ODD authoring with Claude (`niyamic-ai author`, optional `llm` extra).
 - STL safety-spec files with schema validation and RTAMT robustness scoring.
 - Samplers: Monte Carlo, stratified (Latin hypercube), cross-entropy importance sampling
   with a defensive mixture, and log replay.
@@ -333,7 +333,7 @@ All notable changes to Niyam are listed here. The format follows
   coverage, and the PASS / FAIL / INCONCLUSIVE decision rule.
 - Evidence ledger: canonical digests, HMAC-SHA256 and Ed25519 signatures, verification.
 - Runtime monitors using past-time STL.
-- `niyam` command-line tool: `validate`, `sample`, `run`, `verify`, `plan`, `author`,
+- `niyamic-ai` command-line tool: `validate`, `sample`, `run`, `verify`, `plan`, `author`,
   `schema`.
 - Home-robot and log-replay examples, documentation, tests, and CI.
 

@@ -1,13 +1,13 @@
 # Improvement loop: from testing robot AI to improving it
 
-Every Niyam test run produces more than a verdict. It shows where a policy is fragile,
+Every Niyamic-ai test run produces more than a verdict. It shows where a policy is fragile,
 by how much it nearly failed, and under which conditions. The improvement loop turns that
 information into training signal, and then proves every improvement with a fresh,
 independent verdict.
 
 <p align="center"><img src="diagrams/improvement-loop.png" alt="Improvement loop: diagnose, reward, human feedback, target, train, re-certify and promote" width="746"></p>
 
-| Capability | How Niyam does it | Module |
+| Capability | How Niyamic-ai does it | Module |
 | --- | --- | --- |
 | **Safety margins as rewards** | STL robustness becomes a reward that keeps paying until a run clears each spec by a margin, so the policy learns to keep its distance from failure instead of scraping a pass. | `SafetyMarginReward` |
 | **Targeted practice** | A failure map shows which conditions fail most; a curriculum draws most training scenarios near observed failures. | `failure_map`, `FailureFocusedCurriculum` |
@@ -19,7 +19,7 @@ independent verdict.
 
 ```bash
 cd examples/home_robot
-niyam improve improve.yaml
+niyamic-ai improve improve.yaml
 ```
 
 ```text
@@ -138,7 +138,7 @@ optional `session` and `scenario`). Export them from teleoperation logs, or reco
 expert or a teleop bridge on a backend:
 
 ```python
-from niyam.improve import record_demonstrations
+from niyamic_ai.improve import record_demonstrations
 record_demonstrations(odd, backend, expert_policy, scenarios, "demos/operator.jsonl")
 ```
 
@@ -182,7 +182,7 @@ trainer:
     timeout: 86400
 ```
 
-Each cycle, Niyam exports the data to `<output>/training/cycle_<n>/data`:
+Each cycle, Niyamic-ai exports the data to `<output>/training/cycle_<n>/data`:
 
 | File | Contents |
 | --- | --- |
@@ -243,7 +243,7 @@ guard: {reach_goal: 0.01}
   for specs that do not decide the verdict, such as task completion, so safety is not
   bought by making the robot useless.
 
-`niyam improve` exits with the final certified verdict (0 `PASS`, 1 `FAIL`, 3
+`niyamic-ai improve` exits with the final certified verdict (0 `PASS`, 1 `FAIL`, 3
 `INCONCLUSIVE`), so it can gate a training pipeline.
 
 ## Outputs and the evidence trail
@@ -259,7 +259,7 @@ guard: {reach_goal: 0.01}
 └── training/cycle_<n>/                 exported data and logs (command trainer)
 ```
 
-Every evaluation is a normal Niyam evidence report. The loop report records the starting
+Every evaluation is a normal Niyamic-ai evidence report. The loop report records the starting
 policy, pretraining results, reward configuration, the reward model's learned weights,
 the curriculum, the weakest cells of each failure map, training statistics, and both
 certifications with their report digests, so every claimed improvement can be traced to
@@ -275,4 +275,4 @@ its evidence.
   weights in the loop report to see what it learned.
 * Repeatedly certifying on fresh samples keeps each verdict honest. Running many cycles
   and picking the best one adds some selection optimism, so for a release decision run a
-  final, separate `niyam run` on a new seed.
+  final, separate `niyamic-ai run` on a new seed.

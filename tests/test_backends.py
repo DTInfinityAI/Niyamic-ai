@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pytest
 
-from niyam.backends import (
+from niyamic_ai.backends import (
     FunctionBackend,
     HomeNavSim,
     ReplayBackend,
@@ -12,7 +12,7 @@ from niyam.backends import (
     TraceError,
     validate_trace,
 )
-from niyam.backends.sim2d import cautious_policy
+from niyamic_ai.backends.sim2d import cautious_policy
 
 
 def test_validate_trace():

@@ -1,5 +1,5 @@
-# Azure Container Apps spec for the Niyam MCP server (hosting option b). Fill in every <...>.
-# Apply with:  az containerapp create -g <resource-group> -n niyam-mcp --yaml containerapp.yaml
+# Azure Container Apps spec for the Niyamic-ai MCP server (hosting option b). Fill in every <...>.
+# Apply with:  az containerapp create -g <resource-group> -n niyamic-ai-mcp --yaml containerapp.yaml
 #
 # Secrets are Key Vault references read with the app's managed identity; no secret value
 # appears in this file. One replica only: the job database is SQLite on Azure Files.
@@ -19,37 +19,37 @@ properties:
       allowInsecure: false
     secrets:
       - name: approval-key
-        keyVaultUrl: https://<vault>.vault.azure.net/secrets/niyam-approval-key
+        keyVaultUrl: https://<vault>.vault.azure.net/secrets/niyamic-ai-approval-key
         identity: <managed-identity-resource-id>
       - name: signing-key
-        keyVaultUrl: https://<vault>.vault.azure.net/secrets/niyam-signing-key
+        keyVaultUrl: https://<vault>.vault.azure.net/secrets/niyamic-ai-signing-key
         identity: <managed-identity-resource-id>
       - name: worker-token
-        keyVaultUrl: https://<vault>.vault.azure.net/secrets/niyam-worker-token
+        keyVaultUrl: https://<vault>.vault.azure.net/secrets/niyamic-ai-worker-token
         identity: <managed-identity-resource-id>
     registries:
       - server: <registry>.azurecr.io
         identity: <managed-identity-resource-id>
   template:
     containers:
-      - name: niyam-mcp
-        image: <registry>.azurecr.io/niyam-mcp:<version>
+      - name: niyamic-ai-mcp
+        image: <registry>.azurecr.io/niyamic-ai-mcp:<version>
         args: ["--auth", "entra", "--entra-tenant", "<tenant-id>",
-               "--entra-audience", "api://niyam", "--entra-role", "Niyam.Run",
+               "--entra-audience", "api://niyamic-ai", "--entra-role", "Niyamic-ai.Run",
                "--public-url", "https://<app-fqdn>/mcp", "--allowed-host", "<app-fqdn>"]
         env:
-          - {name: NIYAM_APPROVAL_KEY, secretRef: approval-key}
-          - {name: NIYAM_SIGNING_KEY, secretRef: signing-key}
-          - {name: NIYAM_WORKER_TOKEN, secretRef: worker-token}
-          - {name: NIYAM_MATLAB_WORKER, value: "https://<worker-private-dns-name>:8766"}
-          - {name: NIYAM_MATLAB_WORKER_CA, value: /workspace/ca/worker-ca.pem}
+          - {name: NIYAMIC_AI_APPROVAL_KEY, secretRef: approval-key}
+          - {name: NIYAMIC_AI_SIGNING_KEY, secretRef: signing-key}
+          - {name: NIYAMIC_AI_WORKER_TOKEN, secretRef: worker-token}
+          - {name: NIYAMIC_AI_MATLAB_WORKER, value: "https://<worker-private-dns-name>:8766"}
+          - {name: NIYAMIC_AI_MATLAB_WORKER_CA, value: /workspace/ca/worker-ca.pem}
         resources: {cpu: 1.0, memory: 2Gi}
         volumeMounts:
           - {volumeName: workspace, mountPath: /workspace}
     volumes:
       - name: workspace
         storageType: AzureFile
-        storageName: niyam-workspace      # az containerapp env storage set ... (see deploy.md)
+        storageName: niyamic-ai-workspace      # az containerapp env storage set ... (see deploy.md)
         mountOptions: "nobrl,uid=10001,gid=10001,file_mode=0600,dir_mode=0700"
     scale:
       minReplicas: 1

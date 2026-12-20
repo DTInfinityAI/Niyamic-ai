@@ -3,7 +3,7 @@
 
 import math
 
-from niyam.core.formula import (
+from niyamic_ai.core.formula import (
     Abs,
     And,
     Binary,

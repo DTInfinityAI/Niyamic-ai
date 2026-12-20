@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 import pytest
 
-from niyam.metrics import SpecError, STLEvaluator, STLSpec, infer_signals, parse_specs
-from niyam.monitor import RuntimeMonitor, monitor_formula
+from niyamic_ai.metrics import SpecError, STLEvaluator, STLSpec, infer_signals, parse_specs
+from niyamic_ai.monitor import RuntimeMonitor, monitor_formula
 
 
 def trace(**signals):
@@ -49,7 +49,7 @@ def test_parse_specs_errors():
 def test_example_specs_load():
     from conftest import EXAMPLES
 
-    from niyam.metrics import load_specs
+    from niyamic_ai.metrics import load_specs
 
     specs = load_specs(EXAMPLES / "home_robot" / "specs.yaml")
     assert [s.severity for s in specs] == ["critical", "major", "minor"]

@@ -9,7 +9,7 @@ build/
 .ruff_cache/
 reports/
 *.report.json
-.niyam/
+.niyamic-ai/
 # Credentials: never commit these
 .env.*
 !.env.example

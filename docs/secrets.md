@@ -1,6 +1,6 @@
 # Credentials and API keys
 
-Niyam talks to paid APIs: Claude (scene prompts and ODD drafting) and, through SceneSmith,
+Niyamic-ai talks to paid APIs: Claude (scene prompts and ODD drafting) and, through SceneSmith,
 OpenAI. It handles their keys so they are used but never exposed.
 
 | Rule | How |
@@ -23,24 +23,24 @@ fingerprint, and everything written out passes through the redactor.
 
 | Secret | Used for |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | Claude: `niyam author` and the SceneSmith `claude` prompt writer |
+| `ANTHROPIC_API_KEY` | Claude: `niyamic-ai author` and the SceneSmith `claude` prompt writer |
 | `OPENAI_API_KEY` | SceneSmith's scene-generation and validation agents |
 | `GOOGLE_API_KEY` | Optional: SceneSmith's Gemini image backend |
-| `NIYAM_SIGNING_KEY` | HMAC report signatures (`niyam run --sign hmac`) |
-| `NIYAM_FINGERPRINT_KEY` | Optional: keyed (`hmac`) fingerprints in reports |
+| `NIYAMIC_AI_SIGNING_KEY` | HMAC report signatures (`niyamic-ai run --sign hmac`) |
+| `NIYAMIC_AI_FINGERPRINT_KEY` | Optional: keyed (`hmac`) fingerprints in reports |
 
 **Environment variables** (CI, cloud sessions, containers): set them in your platform's
 secret store, e.g. GitHub Actions secrets or your cloud environment's settings, and they
-reach Niyam as environment variables.
+reach Niyamic-ai as environment variables.
 
 **Secrets file** (your own machine): put `KEY=value` lines in
-`~/.config/niyam/secrets.env`, or point `NIYAM_SECRETS_FILE` somewhere else. Keep it out
-of every repository, and make it private; Niyam refuses to read it otherwise:
+`~/.config/niyamic_ai/secrets.env`, or point `NIYAMIC_AI_SECRETS_FILE` somewhere else. Keep it out
+of every repository, and make it private; Niyamic-ai refuses to read it otherwise:
 
 ```bash
-mkdir -p ~/.config/niyam
-$EDITOR ~/.config/niyam/secrets.env   # ANTHROPIC_API_KEY=...  OPENAI_API_KEY=...
-chmod 600 ~/.config/niyam/secrets.env
+mkdir -p ~/.config/niyamic-ai
+$EDITOR ~/.config/niyamic_ai/secrets.env   # ANTHROPIC_API_KEY=...  OPENAI_API_KEY=...
+chmod 600 ~/.config/niyamic_ai/secrets.env
 ```
 
 Environment variables take precedence over the file. If `ANTHROPIC_API_KEY` is set in
@@ -50,13 +50,13 @@ an `ant auth login` profile).
 Check what is set without revealing anything:
 
 ```console
-$ niyam secrets status
-Secrets file: /home/me/.config/niyam/secrets.env
+$ niyamic-ai secrets status
+Secrets file: /home/me/.config/niyamic_ai/secrets.env
   ANTHROPIC_API_KEY        set (file:secrets.env)  sha256:3f9a0c1d2e4b5a69
   GOOGLE_API_KEY           not set
   OPENAI_API_KEY           set (env)  sha256:81c0e7d4a2b39f50
-  NIYAM_FINGERPRINT_KEY    not set
-  NIYAM_SIGNING_KEY        not set
+  NIYAMIC_AI_FINGERPRINT_KEY    not set
+  NIYAMIC_AI_SIGNING_KEY        not set
 ```
 
 ## Fingerprints in reports
@@ -84,7 +84,7 @@ credentials:
 | Mode | Stored | Use when |
 | --- | --- | --- |
 | `sha256` | First 16 hex digits of SHA-256 of the key | Default. API keys are long and random, so the hash cannot be reversed. |
-| `hmac` | HMAC-SHA256 keyed with `NIYAM_FINGERPRINT_KEY` | Reports are shared outside your team: without the fingerprint key, nobody can even check a guessed key against the report. |
+| `hmac` | HMAC-SHA256 keyed with `NIYAMIC_AI_FINGERPRINT_KEY` | Reports are shared outside your team: without the fingerprint key, nobody can even check a guessed key against the report. |
 | `none` | Only whether each secret was set, and where from | You do not want any key-derived value recorded. |
 
 Fingerprints let an auditor confirm which key (for example, which account) produced a
@@ -93,11 +93,11 @@ report, and that two reports used the same one, without ever seeing a key.
 ## Checking for leaks
 
 ```console
-$ niyam secrets scan .
+$ niyamic-ai secrets scan .
 No credentials found.
 ```
 
-`niyam secrets scan PATH...` reports `file:line` (never the value) for every
+`niyamic-ai secrets scan PATH...` reports `file:line` (never the value) for every
 credential-shaped string, and exits with 1 if it finds any. CI runs it on the whole
 repository. If it ever finds a real key, remove it and **rotate the key**: anything that
 was committed should be treated as leaked.
@@ -105,7 +105,7 @@ was committed should be treated as leaked.
 ## In Python
 
 ```python
-from niyam.secrets import get_secret, subprocess_env
+from niyamic_ai.secrets import get_secret, subprocess_env
 
 key = get_secret("OPENAI_API_KEY")        # Secret; raises SecretError if not set
 print(key)                                # Secret(name='OPENAI_API_KEY', source='env', sha256:...)
@@ -114,5 +114,5 @@ client = SomeClient(api_key=key.reveal()) # reveal only where the value is neede
 env = subprocess_env(required=["OPENAI_API_KEY"], extra={"WANDB_MODE": "disabled"})
 ```
 
-`niyam.secrets.redact(text)` and `RedactingFilter` (for `logging`) remove loaded keys and
+`niyamic_ai.secrets.redact(text)` and `RedactingFilter` (for `logging`) remove loaded keys and
 credential-shaped strings from text you show or store.

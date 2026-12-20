@@ -6,7 +6,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from reference import rob
 
-from niyam.core import MonitorError, OnlineMonitor, RuleState, parse, verdict_of
+from niyamic_ai.core import MonitorError, OnlineMonitor, RuleState, parse, verdict_of
 
 INF = math.inf
 

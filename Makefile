@@ -1,16 +1,16 @@
 # Local checks. `make check` runs what CI would run (CI is paused).
 PY ?= python
-SRC = niyam tests examples/callcentre_bfsi examples/langgraph_agent scripts
+SRC = niyamic_ai tests examples/callcentre_bfsi examples/langgraph_agent scripts
 
 .PHONY: check lint type test audit secrets sbom arch demo
 
 check: lint type test audit secrets arch
 
 lint:
-	$(PY) -m ruff check niyam tests examples/callcentre_bfsi examples/langgraph_agent
+	$(PY) -m ruff check niyamic_ai tests examples/callcentre_bfsi examples/langgraph_agent
 
 type:
-	$(PY) -m mypy --ignore-missing-imports --follow-imports=silent niyam/core niyam/rules niyam/signals niyam/redact niyam/trace niyam/guard.py niyam/exporters niyam/adapters niyam/evaluation.py
+	$(PY) -m mypy --ignore-missing-imports --follow-imports=silent niyamic_ai/core niyamic_ai/rules niyamic_ai/signals niyamic_ai/redact niyamic_ai/trace niyamic_ai/guard.py niyamic_ai/exporters niyamic_ai/adapters niyamic_ai/evaluation.py
 
 test:
 	$(PY) -m pytest -q
@@ -29,4 +29,4 @@ sbom:
 	@echo "wrote sbom.cdx.json"
 
 demo:
-	niyam demo
+	niyamic-ai demo

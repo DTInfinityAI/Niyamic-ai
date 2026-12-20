@@ -1,6 +1,6 @@
-# Niyam for physical AI
+# Niyamic-ai for physical AI
 
-**A driving test for robot AI.** This is the scenario-testing side of Niyam: ODDs, sampling,
+**A driving test for robot AI.** This is the scenario-testing side of Niyamic-ai: ODDs, sampling,
 STL scoring and statistical verdicts for robot policies. For guardrails on conversational
 agents, see the [main README](../README.md).
 
@@ -9,9 +9,9 @@ agents, see the [main README](../README.md).
 ![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%E2%80%933.12-blue.svg)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
 
-Niyam tells you whether a robot policy is safe to deploy, and how confident you can be.
+Niyamic-ai tells you whether a robot policy is safe to deploy, and how confident you can be.
 
-Describe your operating conditions, and Niyam:
+Describe your operating conditions, and Niyamic-ai:
 
 1. **Samples scenarios** across that operating domain
 2. **Runs your policy** in simulation or on recorded logs
@@ -57,7 +57,7 @@ is re-certified on scenarios it never trained on, so improvement is proven, not 
 
 ## How it works
 
-<p align="center"><img src="diagrams/how-it-works.png" alt="Niyam's evaluation pipeline: description to ODD, sampler, backend, STL scoring, verdict, evidence ledger and store, with the improvement loop" width="826"></p>
+<p align="center"><img src="diagrams/how-it-works.png" alt="Niyamic-ai's evaluation pipeline: description to ODD, sampler, backend, STL scoring, verdict, evidence ledger and store, with the improvement loop" width="826"></p>
 
 | Stage | What it does |
 | --- | --- |
@@ -76,13 +76,13 @@ is re-certified on scenarios it never trained on, so improvement is proven, not 
 
 ```bash
 git clone https://github.com/DTInfinityAI/Niyamic-ai.git
-cd Niyam
+cd Niyamic-ai
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e .
 
 cd examples/home_robot
-niyam run run_tuned.yaml
+niyamic-ai run run_tuned.yaml
 ```
 
 Optional extras: `pip install -e ".[llm]"` for Claude features (ODD drafting, SceneSmith
@@ -95,7 +95,7 @@ history, and `".[dev]"` for tests and linting.
 ## Example
 
 [`examples/home_robot`](../examples/home_robot) tests a home robot that drives across a kitchen
-while a person walks across its path, on Niyam's built-in simulator. The ODD varies
+while a person walks across its path, on Niyamic-ai's built-in simulator. The ODD varies
 lighting, floor type, walking speed and timing, route length, speed limit, sensor range
 and frame dropouts. Three safety specs:
 
@@ -115,7 +115,7 @@ specs:
 Target: at most 5% of runs violate a critical or major spec, with 95% confidence.
 
 ```console
-$ niyam run run_tuned.yaml
+$ niyamic-ai run run_tuned.yaml
 Verdict: PASS
   - failure probability is at most 0.03819 (<= 0.05) with 95% confidence
 Runs: 1000 (28 failed, 0 errors)
@@ -150,14 +150,14 @@ Report digest: 0acc9e2b...
 | **Runtime monitors** | The same specs, evaluated online on the robot with past-time STL. |
 | **Improvement loop** | Test, find weaknesses, train on them, re-certify. Plug in any RL or RLHF trainer: a Python class or an external command. |
 | **Human feedback (RLHF)** | Operators compare pairs of runs; a reward model learns what they value. Expert sessions pretrain the policy. |
-| **Evidence store and history** | Traces as content-addressed Parquet, a DuckDB index rebuilt from signed reports, and `niyam history` to track verdicts and catch regressions across policy releases. |
+| **Evidence store and history** | Traces as content-addressed Parquet, a DuckDB index rebuilt from signed reports, and `niyamic-ai history` to track verdicts and catch regressions across policy releases. |
 | **Safe credentials** | API keys come from environment variables or a private secrets file, never configs. Reports store only hashed fingerprints, and logs, errors and reports are redacted. Subprocesses get only the keys they need. |
 
 ---
 
 ## Drafting an ODD
 
-`niyam author` drafts an ODD from a plain-language description. Claude extracts candidate
+`niyamic-ai author` drafts an ODD from a plain-language description. Claude extracts candidate
 parameters and an embedder shortlists matching entries from the
 [parameter ontology](ontology.md). A resolver picks the matching entry, and Claude
 writes only the parameters the ontology doesn't have yet.
@@ -173,9 +173,9 @@ signal they map to). An example path is `environment → water → water_optical
 Everything else is generated from this tree:
 
 ```bash
-niyam ontology validate core                      # structure; at most 15 children per node
-niyam ontology render core -o skills/ontology-core  # SKILL.md + references/<branch>.md
-niyam ontology list core                          # print the tree
+niyamic-ai ontology validate core                      # structure; at most 15 children per node
+niyamic-ai ontology render core -o skills/ontology-core  # SKILL.md + references/<branch>.md
+niyamic-ai ontology list core                          # print the tree
 ```
 
 - **The rendered skill** gives the LLM the naming conventions, unit rules, top-level
@@ -184,7 +184,7 @@ niyam ontology list core                          # print the tree
   stale. Its digest is recorded in each drafted ODD, so the evidence report pins what the
   LLM was told. See [`skills/ontology-core/`](../skills/ontology-core/SKILL.md).
 - **The 15-children rule** leaves room for "none" within Laya's option budget. When a node
-  outgrows it, `niyam ontology regroup` has Claude propose intermediate groups. They are
+  outgrows it, `niyamic-ai ontology regroup` has Claude propose intermediate groups. They are
   written as `status: draft` for a human to approve.
 
 ### Regrouping a crowded node
@@ -194,10 +194,10 @@ asks Claude for intermediate groups (`pip install -e ".[llm]"`, uses the
 `ANTHROPIC_API_KEY` secret):
 
 ```console
-$ niyam ontology validate subsea.yaml
+$ niyamic-ai ontology validate subsea.yaml
 subsea.yaml: error: water: 17 children, limit 15; add an intermediate group so Laya keeps
-room for 'none' among its options (niyam ontology regroup proposes some)
-$ niyam ontology regroup subsea.yaml water -o subsea.regrouped.yaml
+room for 'none' among its options (niyamic-ai ontology regroup proposes some)
+$ niyamic-ai ontology regroup subsea.yaml water -o subsea.regrouped.yaml
 water: 3 new draft groups (5 children now)
   + water_optical (Optical): turbidity, light_attenuation, secchi_depth, colour, ...
   + water_motion (Motion): current_speed, wave_height, swell_period, surge, ...
@@ -209,7 +209,7 @@ approved (or edit them), and re-render the skill.
 
 (Illustrative output: the groups Claude proposes depend on your ontology.)
 
-Niyam checks the proposal and sends any problems back to Claude to fix:
+Niyamic-ai checks the proposal and sends any problems back to Claude to fix:
 - a taken or invalid id;
 - a child in two groups;
 - a group with fewer than 2 or more than 15 children;
@@ -231,8 +231,8 @@ The output file has the new groups with their members moved under them:
 Review the diff, then approve the groups and re-render the skill:
 
 ```bash
-niyam ontology validate subsea.regrouped.yaml      # lists the draft groups until approved
-niyam ontology render subsea.regrouped.yaml -o .claude/skills/ontology-subsea
+niyamic-ai ontology validate subsea.regrouped.yaml      # lists the draft groups until approved
+niyamic-ai ontology render subsea.regrouped.yaml -o .claude/skills/ontology-subsea
 ```
 
 Leave out the node name to regroup every node over the limit. Omit `-o` to update the
@@ -246,7 +246,7 @@ local [sentence-transformers](https://www.sbert.net/) model instead:
 
 ```bash
 pip install -e ".[llm]" sentence-transformers
-niyam author "ROV inspection in murky water near the jacket legs, with a strong current" \
+niyamic-ai author "ROV inspection in murky water near the jacket legs, with a strong current" \
   --embedder sentence-transformers:all-MiniLM-L6-v2 --top-k 20 -o odd.draft.yaml
 ```
 
@@ -255,7 +255,7 @@ API key; it downloads from Hugging Face on first use. Add `--resolver laya` (wit
 `pip install -e ".[laya]"`) to resolve the shortlist with Laya locally too. From Python:
 
 ```python
-from niyam.odd.authoring import draft_odd
+from niyamic_ai.odd.authoring import draft_odd
 
 odd = draft_odd(description, ontology="core", resolver="laya",
                 embedder="sentence-transformers:all-MiniLM-L6-v2", top_k=20)
@@ -270,7 +270,7 @@ Install it, then pass `--resolver laya`:
 
 ```bash
 pip install -e ".[llm,laya]"      # Laya pulls in PyTorch; weights download on first use
-niyam author "ROV inspection in murky water near the jacket legs, with a strong current" \
+niyamic-ai author "ROV inspection in murky water near the jacket legs, with a strong current" \
   --resolver laya --min-probability 0.6 -o odd.draft.yaml
 ```
 
@@ -291,8 +291,8 @@ instead of letting Laya's router pick one, add `--resolver-option checkpoint=mul
 (or `english`). From Python:
 
 ```python
-from niyam.odd.authoring import draft_odd
-from niyam.odd.resolve import LayaResolver
+from niyamic_ai.odd.authoring import draft_odd
+from niyamic_ai.odd.resolve import LayaResolver
 
 odd = draft_odd(description, ontology="core",
                 resolver=LayaResolver(min_probability=0.6, checkpoint="english"))
@@ -303,7 +303,7 @@ print(odd["turbidity"].provenance["resolution"])
 
 Each parameter records the embedder, its shortlist and the resolver's decision in its
 provenance. Review the draft and set `provenance.approved: true` on what you accept. Once
-approved, `niyam ontology add odd.draft.yaml --ontology core -o my-ontology.yaml` copies
+approved, `niyamic-ai ontology add odd.draft.yaml --ontology core -o my-ontology.yaml` copies
 the new entries into your own ontology, so the next ODD resolves them with no LLM
 authoring.
 
@@ -325,8 +325,8 @@ about ten words) or "none":
 With a checkpoint fine-tuned on your approvals (see the next section):
 
 ```console
-$ niyam author "ROV inspection in murky water near the jacket legs, with a strong current" \
-    --resolver laya-tree --resolver-option checkpoint=./laya_niyam -o odd.draft.yaml
+$ niyamic-ai author "ROV inspection in murky water near the jacket legs, with a strong current" \
+    --resolver laya-tree --resolver-option checkpoint=./laya_niyamic_ai -o odd.draft.yaml
 Draft ODD with 3 parameters written to odd.draft.yaml.
 Resolved against core@0.2.0 with the laya-tree resolver: 2 matched, 1 new.
   'murky water'                    -> turbidity  (p=0.82)
@@ -349,7 +349,7 @@ that node's children plus "none":
 
 "Near the jacket legs" went `task` (0.62), then "none" (0.81): no task parameter fits. Claude
 drafts `jacket_leg_clearance` under `task` and records it as `ontology_parent: task`, so
-`niyam ontology add` files it there after approval.
+`niyamic-ai ontology add` files it there after approval.
 
 **The beam at work.** For an ambiguous phrase such as "2 m visibility", level 1 might give
 `environment` 0.52 and `sensors` 0.41. Those are within `beam_margin` (0.2) of each other,
@@ -371,7 +371,7 @@ provenance:
   approved: false
   resolution:
     resolver: laya-tree
-    model: laya:./laya_niyam
+    model: laya:./laya_niyamic_ai
     decision: turbidity
     probability: 0.82
     candidate: water_clarity
@@ -388,11 +388,11 @@ Tune the walk with `--resolver-option beam_width=3 --resolver-option beam_margin
 From Python:
 
 ```python
-from niyam.odd.authoring import draft_odd
-from niyam.odd.resolve import LayaTreeResolver
+from niyamic_ai.odd.authoring import draft_odd
+from niyamic_ai.odd.resolve import LayaTreeResolver
 
 odd = draft_odd(description, ontology="my-ontology.yaml",
-                resolver=LayaTreeResolver(checkpoint="./laya_niyam", beam_width=2,
+                resolver=LayaTreeResolver(checkpoint="./laya_niyamic_ai", beam_width=2,
                                           beam_margin=0.2, min_probability=0.5))
 print(odd["turbidity"].provenance["resolution"]["path"])
 ```
@@ -405,7 +405,7 @@ approvals today, whatever resolver you use:
 
 <p align="center"><img src="diagrams/laya-finetuning-loop.png" alt="Laya fine-tuning loop: approval log, per-level dataset, training, evaluation gate, promotion into the laya-tree resolver" width="430"></p>
 
-`niyam laya due` tells a scheduled job when enough new approvals have arrived to go round
+`niyamic-ai laya due` tells a scheduled job when enough new approvals have arrived to go round
 the loop again (every few hundred).
 
 #### Example: a first fine-tuning round
@@ -414,26 +414,26 @@ A team has logged 310 human approvals and wants to know whether a fine-tuned wal
 the base checkpoint. (Illustrative output: counts and scores depend on your data.)
 
 ```console
-# 1. Log each approved ODD (niyam ontology add also does this)
-$ niyam ontology log rov-inspection.yaml --ontology subsea.yaml
-Logged 6 new approvals to .niyam/ontology/approvals.jsonl (0 already logged)
+# 1. Log each approved ODD (niyamic-ai ontology add also does this)
+$ niyamic-ai ontology log rov-inspection.yaml --ontology subsea.yaml
+Logged 6 new approvals to .niyamic-ai/ontology/approvals.jsonl (0 already logged)
 
 # 2. Optional: synthetic paraphrases ("poor vis", "silty"), used for training only
-$ niyam ontology paraphrase -n 3
-Added 412 synthetic paraphrases to .niyam/ontology/approvals.jsonl (tagged source: synthetic; held-out evaluation uses human approvals only)
+$ niyamic-ai ontology paraphrase -n 3
+Added 412 synthetic paraphrases to .niyamic-ai/ontology/approvals.jsonl (tagged source: synthetic; held-out evaluation uses human approvals only)
 
 # 3. One example per tree level, from the current tree
-$ niyam laya dataset --ontology subsea.yaml -o laya_data --holdout 0.2
+$ niyamic-ai laya dataset --ontology subsea.yaml -o laya_data --holdout 0.2
 Wrote laya_data: 1840 training rows, 402 held-out rows from 310 human and 412 synthetic approvals (subsea@0.3.0).
 
 # 4. Base checkpoint, then tokenize for Laya's fine-tuning script
 $ huggingface-cli download convaiinnovations/laya --local-dir laya_base
-$ niyam laya items laya_data/train.jsonl --model-dir laya_base -o laya_data/train_items.pt
+$ niyamic-ai laya items laya_data/train.jsonl --model-dir laya_base -o laya_data/train_items.pt
 Wrote 1840 training items to laya_data/train_items.pt (0 skipped).
 
 # 5. Train with Laya's own script (Apple Silicon or CPU; Kaggle 2xT4 notebook for CUDA)
 $ python laya_finetune_typed_decisions_mps.py --model-dir laya_base \
-    --items laya_data/train_items.pt --output-dir laya_niyam \
+    --items laya_data/train_items.pt --output-dir laya_niyamic_ai \
     --epochs 4 --micro-batch 1 --grad-accum 32
 Using legacy cached training items without metadata: laya_data/train_items.pt
 Device: mps
@@ -442,13 +442,13 @@ Epoch 1/4 complete; avg_loss=0.8123
 ...
 Epoch 4/4 complete; avg_loss=0.2147
 Running temperature calibration ...
-Model saved to laya_niyam
+Model saved to laya_niyamic_ai
 Temperatures: [1.08, 1.2, 1.2]
 
 # 6. Promote only if it beats the current checkpoint on held-out human approvals
-$ niyam laya eval laya_data/heldout.jsonl --checkpoint ./laya_niyam --baseline english \
-    -o laya_niyam.eval.json
-./laya_niyam: accuracy 0.912, ECE 0.031, Brier 0.071 (n=402)
+$ niyamic-ai laya eval laya_data/heldout.jsonl --checkpoint ./laya_niyamic_ai --baseline english \
+    -o laya_niyamic_ai.eval.json
+./laya_niyamic_ai: accuracy 0.912, ECE 0.031, Brier 0.071 (n=402)
   level 1: accuracy 0.976, ECE 0.018 (n=124)
   level 2: accuracy 0.927, ECE 0.029 (n=124)
   level 3: accuracy 0.871, ECE 0.044 (n=104)
@@ -457,20 +457,20 @@ $ niyam laya eval laya_data/heldout.jsonl --checkpoint ./laya_niyam --baseline e
   none    accuracy 0.796 (n=54)
 english: accuracy 0.41, ECE 0.22, Brier 0.48 (n=402)
   ...
-PROMOTE ./laya_niyam vs english:
+PROMOTE ./laya_niyamic_ai vs english:
   accuracy 0.410 -> 0.912
   ECE 0.220 -> 0.031
 
 # 7. Use it, keep logging, and retrain when enough new approvals arrive
-$ cp -r laya_niyam laya_checkpoints/2026-10-03
-$ niyam author "$(cat rov-site-b.txt)" --ontology subsea.yaml --resolver laya-tree \
+$ cp -r laya_niyamic_ai laya_checkpoints/2026-10-03
+$ niyamic-ai author "$(cat rov-site-b.txt)" --ontology subsea.yaml --resolver laya-tree \
     --resolver-option checkpoint=laya_checkpoints/2026-10-03 -o site-b.draft.yaml
-$ niyam laya due --manifest laya_data/manifest.json --every 300
+$ niyamic-ai laya due --manifest laya_data/manifest.json --every 300
 362 human approvals, 310 in the last dataset, 52 new: retraining is not due (every 300).
 ```
 
 At the next round, compare against the promoted checkpoint rather than `english`:
-`--baseline laya_checkpoints/2026-10-03`. `niyam laya eval` exits 0 only on `PROMOTE`, so
+`--baseline laya_checkpoints/2026-10-03`. `niyamic-ai laya eval` exits 0 only on `PROMOTE`, so
 a scheduled job can chain the steps and promote automatically.
 
 How the data is built:
@@ -500,7 +500,7 @@ can't occur. Every verdict is relative to it: `PASS` means safe enough *within t
 
 <p align="center"><img src="diagrams/odd-structure.png" alt="ODD document structure: ODD with parameters, each with optional grounding and provenance, and provenance with resolution" width="784"></p>
 
-Validate with `niyam validate odd.yaml` (`--strict` also requires every drafted parameter to
+Validate with `niyamic-ai validate odd.yaml` (`--strict` also requires every drafted parameter to
 be approved). The full format: [docs/odd-spec.md](odd-spec.md).
 
 ---
@@ -514,7 +514,7 @@ the runs:
 <p align="center"><img src="diagrams/choosing-a-sampler.png" alt="Choosing a sampler: log replay, stratified, Monte Carlo or importance sampling, and the bounds each gives" width="822"></p>
 
 ```bash
-niyam sample odd.yaml -n 10 --sampler stratified     # preview scenarios
+niyamic-ai sample odd.yaml -n 10 --sampler stratified     # preview scenarios
 ```
 
 Importance sampling refits its proposal after every batch from the runs that came closest
@@ -550,7 +550,7 @@ Guide: [docs/stl-specs.md](stl-specs.md).
 ## Verdicts
 
 Set the highest acceptable failure probability and a confidence level. From the runs,
-Niyam computes one-sided bounds `L` and `U` on the failure probability:
+Niyamic-ai computes one-sided bounds `L` and `U` on the failure probability:
 
 | Verdict | Condition | Meaning |
 | --- | --- | --- |
@@ -572,8 +572,8 @@ happen:
 <p align="center"><img src="diagrams/runtime-monitors.png" alt="Runtime monitors: monitorable specs, the per-sample monitoring loop and safe stop" width="880"></p>
 
 ```python
-from niyam.metrics import load_specs
-from niyam.monitor import RuntimeMonitor
+from niyamic_ai.metrics import load_specs
+from niyamic_ai.monitor import RuntimeMonitor
 
 monitor = RuntimeMonitor(load_specs("specs.yaml"), dt=0.1, skip_unmonitorable=True)
 for sample in robot_stream():                 # e.g. {"dist_obstacle": 0.8, "speed": 0.4}
@@ -591,8 +591,8 @@ so create a new monitor per episode. Guide: [docs/runtime-monitors.md](runtime-m
 
 ## Improvement loop
 
-Every Niyam test shows where a policy is fragile, by how much it nearly failed, and under
-which conditions. `niyam improve` turns that into a closed loop: **test, find
+Every Niyamic-ai test shows where a policy is fragile, by how much it nearly failed, and under
+which conditions. `niyamic-ai improve` turns that into a closed loop: **test, find
 weaknesses, train on them, re-certify.**
 
 <p align="center"><img src="diagrams/improvement-loop.png" alt="Improvement loop: diagnose, reward, human feedback, target, train, re-certify and promote" width="746"></p>
@@ -609,14 +609,14 @@ Every part is **plug and play**:
 
 | Module | Built in | Bring your own |
 | --- | --- | --- |
-| Trainer (the RL/RLHF algorithm) | `parameter_search` (cross-entropy search, with behavior-cloning pretraining) | Any Python class with `train(policy, data, ctx)`, or **any external command** (TRL, Stable-Baselines3, LeRobot, a GPU job) that reads Niyam's exported data |
+| Trainer (the RL/RLHF algorithm) | `parameter_search` (cross-entropy search, with behavior-cloning pretraining) | Any Python class with `train(policy, data, ctx)`, or **any external command** (TRL, Stable-Baselines3, LeRobot, a GPU job) that reads Niyamic-ai's exported data |
 | Feedback source | `file` (operators label `pending.jsonl`), `cli`, `scripted` | Any class with `label(pairs)` (a web app, a labeling service) |
 | Reward model | Bradley-Terry over run features | Any class with `fit`, `predict` |
 | Curriculum | Failure-focused cross-entropy sampler | Any class with `fit`, `sample` |
 
 ```bash
 cd examples/home_robot
-niyam improve improve.yaml
+niyamic-ai improve improve.yaml
 ```
 
 ```text
@@ -638,17 +638,17 @@ the file labeler and record real sessions. The full guide is
 ## SceneSmith setup
 
 [SceneSmith](https://github.com/nepfaff/scenesmith) generates simulation-ready indoor
-scenes (Drake model directives) from text prompts. Niyam can generate a scene for every
+scenes (Drake model directives) from text prompts. Niyamic-ai can generate a scene for every
 sampled scenario, run your policy in it, and have SceneSmith's validator judge the task.
 
 <p align="center"><img src="diagrams/scenesmith-pipeline.png" alt="SceneSmith pipeline: prompt, scene generation, policy, validator, trace signals and verdict" width="880"></p>
 
-Niyam and SceneSmith run in separate Python environments. Keys come from environment
+Niyamic-ai and SceneSmith run in separate Python environments. Keys come from environment
 variables or a private secrets file, each SceneSmith subprocess gets only the keys listed
 for it, and its output is redacted before it is logged. The steps below set this up.
 
 **1. Install SceneSmith** (Linux with an NVIDIA GPU; SceneSmith pins Python 3.11 and its
-own dependencies, separate from Niyam's):
+own dependencies, separate from Niyamic-ai's):
 
 ```bash
 git clone https://github.com/nepfaff/scenesmith ~/scenesmith
@@ -661,20 +661,20 @@ sudo apt-get install bubblewrap                     # for SceneSmith's multi-GPU
 Follow SceneSmith's README for its asset and retrieval servers, and check it works on
 its own first: `.venv/bin/python main.py +name=smoke_test`.
 
-**2. Install Niyam with Claude support** (in Niyam's own environment):
+**2. Install Niyamic-ai with Claude support** (in Niyamic-ai's own environment):
 
 ```bash
-cd ~/Niyam && pip install -e ".[llm]"
+cd ~/Niyamic-ai && pip install -e ".[llm]"
 ```
 
 **3. Set your API keys** as environment variables, or in a private secrets file. Never put
-them in a config file; Niyam rejects configs that contain keys.
+them in a config file; Niyamic-ai rejects configs that contain keys.
 
 ```bash
-mkdir -p ~/.config/niyam
-$EDITOR ~/.config/niyam/secrets.env      # OPENAI_API_KEY=...  ANTHROPIC_API_KEY=...
-chmod 600 ~/.config/niyam/secrets.env
-niyam secrets status                     # shows which keys are set, as fingerprints only
+mkdir -p ~/.config/niyamic-ai
+$EDITOR ~/.config/niyamic_ai/secrets.env      # OPENAI_API_KEY=...  ANTHROPIC_API_KEY=...
+chmod 600 ~/.config/niyamic_ai/secrets.env
+niyamic-ai secrets status                     # shows which keys are set, as fingerprints only
 ```
 
 | Secret | Why |
@@ -682,9 +682,9 @@ niyam secrets status                     # shows which keys are set, as fingerpr
 | `OPENAI_API_KEY` | SceneSmith's own agents (scene generation and task validation) use OpenAI |
 | `ANTHROPIC_API_KEY` | Claude writes a scene prompt for each scenario |
 | `GOOGLE_API_KEY` | Optional: SceneSmith's Gemini image backend |
-| `NIYAM_FINGERPRINT_KEY` | Optional: keyed (`hmac`) key fingerprints in reports |
+| `NIYAMIC_AI_FINGERPRINT_KEY` | Optional: keyed (`hmac`) key fingerprints in reports |
 
-**4. Point Niyam at SceneSmith**, in the run config (or `export SCENESMITH_DIR=~/scenesmith`):
+**4. Point Niyamic-ai at SceneSmith**, in the run config (or `export SCENESMITH_DIR=~/scenesmith`):
 
 ```yaml
 backend:
@@ -712,12 +712,12 @@ class MyRobotPolicy:
 
 ```bash
 cd examples/scenesmith
-niyam validate odd.yaml specs.yaml
-niyam run run.yaml                       # starts with the DoNothingPolicy baseline
+niyamic-ai validate odd.yaml specs.yaml
+niyamic-ai run run.yaml                       # starts with the DoNothingPolicy baseline
 ```
 
 Each scene takes minutes to generate, so start with a few runs. Scenes are cached in
-`.niyam/scenesmith/` and reused on reruns. Logs there are redacted of keys. For details
+`.niyamic-ai/scenesmith/` and reused on reruns. Logs there are redacted of keys. For details
 (prompt writers, signals, options, costs) see
 [docs/backends.md](backends.md#scenesmith). The integration is tested against a
 stand-in SceneSmith checkout; report anything that differs on a real installation.
@@ -726,7 +726,7 @@ stand-in SceneSmith checkout; report anything that differs on a real installatio
 
 ## Evidence store and history
 
-Signed reports stay the source of truth. With `pip install -e ".[store]"`, Niyam also keeps
+Signed reports stay the source of truth. With `pip install -e ".[store]"`, Niyamic-ai also keeps
 every run's trace as Parquet in a content-addressed store, addressed by the hash the
 report already records and batched many traces per file (3,000 runs: 3 files, 7.5 MB),
 and builds a local DuckDB index from reports that can always be rebuilt from them. That makes questions across releases one command:
@@ -735,10 +735,10 @@ and builds a local DuckDB index from reports that can always be rebuilt from the
 
 ```bash
 cd examples/home_robot
-niyam run run.yaml --store          # home-navigator 1.0.0
-niyam run run_tuned.yaml --store    # 1.1.0
-niyam run run_v1_2.yaml --store     # 1.2.0, a "faster" retune
-niyam history home-navigator --by-spec
+niyamic-ai run run.yaml --store          # home-navigator 1.0.0
+niyamic-ai run run_tuned.yaml --store    # 1.1.0
+niyamic-ai run run_v1_2.yaml --store     # 1.2.0, a "faster" retune
+niyamic-ai history home-navigator --by-spec
 ```
 
 ```text
@@ -755,36 +755,36 @@ History compares only verdicts from the same test suite (same ODD, specs and ver
 rule), and flags a regression when the verdict drops or the failure rate is significantly
 higher. Add `--fail-on-regression` to gate a release in CI. The index is a star schema
 (dimensions: ODD, policy version, spec, backend, scenario; facts: verdicts, rollouts,
-per-spec robustness, feedback), versioned in `niyam/spec/index_v1.sql`. Query it with
-`niyam query "SELECT ..."`. Guide: [docs/evidence-store.md](evidence-store.md).
+per-spec robustness, feedback), versioned in `niyamic_ai/spec/index_v1.sql`. Query it with
+`niyamic-ai query "SELECT ..."`. Guide: [docs/evidence-store.md](evidence-store.md).
 
 ---
 
 ## Web GUI
 
-`niyam gui` is a browser front end on the same workspace as the MCP server. It lets you:
+`niyamic-ai gui` is a browser front end on the same workspace as the MCP server. It lets you:
 
 - upload ODDs, specs and evidence reports;
-- approve domains, using the reviewer's `niyam approve` token;
+- approve domains, using the reviewer's `niyamic-ai approve` token;
 - queue runs of registered policies;
 - read reports: the verdict and its bounds, each spec against the target, every run, and a
   digest and signature check on each view.
 
 ```console
 $ pip install -e ".[gui]"
-$ niyam gui --root ./workspace     # http://127.0.0.1:8770/
+$ niyamic-ai gui --root ./workspace     # http://127.0.0.1:8770/
 ```
 
-<p align="center"><img src="images/gui-report.png" alt="Niyam GUI report view" width="720"></p>
+<p align="center"><img src="images/gui-report.png" alt="Niyamic-ai GUI report view" width="720"></p>
 
-It binds to localhost by default. Serving it to others needs a `NIYAM_GUI_TOKEN` and HTTPS
+It binds to localhost by default. Serving it to others needs a `NIYAMIC_AI_GUI_TOKEN` and HTTPS
 in front. See [docs/gui.md](gui.md).
 
 ---
 
 ## MCP server for AI agents
 
-`niyam-mcp` lets an AI agent (Claude Code, Claude Desktop, VS Code, Microsoft Foundry) run
+`niyamic-ai-mcp` lets an AI agent (Claude Code, Claude Desktop, VS Code, Microsoft Foundry) run
 a whole evaluation over the [Model Context Protocol](https://modelcontextprotocol.io):
 
 1. resolve terms against an ontology;
@@ -792,19 +792,19 @@ a whole evaluation over the [Model Context Protocol](https://modelcontextprotoco
 3. build a simulation environment;
 4. queue runs and read signed verdicts.
 
-The agent orchestrates and Niyam decides. Verdicts come from the same deterministic pipeline
-as `niyam run`, never from a language model.
+The agent orchestrates and Niyamic-ai decides. Verdicts come from the same deterministic pipeline
+as `niyamic-ai run`, never from a language model.
 
 ```console
 $ pip install -e ".[mcp]"
-$ claude mcp add --transport stdio niyam -- niyam-mcp --root ./workspace
+$ claude mcp add --transport stdio niyamic-ai -- niyamic-ai-mcp --root ./workspace
 ```
 
 - **Allowlisted policies.** Agents can run only policies a human registered in
   `policies.yaml`.
 - **Human approval.** An agent cannot approve its own test domain. A human runs
-  `niyam approve ODD_ID` and hands over an HMAC token.
-- **Async jobs.** Runs are jobs that survive restarts, and `niyam_run` returns at once.
+  `niyamic-ai approve ODD_ID` and hands over an HMAC token.
+- **Async jobs.** Runs are jobs that survive restarts, and `niyamic_ai_run` returns at once.
 - **Network safety.** HTTP binds to localhost with a bearer token or Entra ID auth. Every
   state-changing tool is marked for approval.
 
@@ -819,8 +819,8 @@ and the [agent playbook](agent-playbook.md).
 MATLAB cell model generated from an ODD grounded in the bundled `battery` ontology. It runs
 through the [MATLAB MCP server](https://github.com/matlab/matlab-mcp-server).
 
-- **Generated model.** Niyam generates the model from templates into a content-hashed bundle
-  (`.niyam/envs/<hash>/`). It records the MATLAB release and toolboxes and runs the model's
+- **Generated model.** Niyamic-ai generates the model from templates into a content-hashed bundle
+  (`.niyamic-ai/envs/<hash>/`). It records the MATLAB release and toolboxes and runs the model's
   own unit tests first.
 - **Batched runs.** Scenarios run in batches, and the traces are scored in Python.
 - **Verdicts.** The baseline tuning `FAIL`s on overvoltage; the retuned controller
@@ -829,11 +829,11 @@ through the [MATLAB MCP server](https://github.com/matlab/matlab-mcp-server).
   same model.
 
 ```console
-$ export NIYAM_MATLAB_MCP="python tests/fakes/matlab_mcp_server.py"   # or the real server
-$ cd examples/battery_bms && niyam test run_tuned.yaml --junit reports/junit.xml
+$ export NIYAMIC_AI_MATLAB_MCP="python tests/fakes/matlab_mcp_server.py"   # or the real server
+$ cd examples/battery_bms && niyamic-ai test run_tuned.yaml --junit reports/junit.xml
 ```
 
-When MATLAB runs on another machine, a Niyam MATLAB worker (`niyam-matlab-worker`) serves
+When MATLAB runs on another machine, a Niyamic-ai MATLAB worker (`niyamic-ai-matlab-worker`) serves
 batches over HTTPS. The worker accepts data only, so the MATLAB MCP server itself is never on
 the network (see [deploy/foundry/deploy.md](../deploy/foundry/deploy.md)).
 
@@ -846,39 +846,39 @@ until the model is calibrated to test data.
 
 | Command | Purpose |
 | --- | --- |
-| `niyam validate odd.yaml specs.yaml` | Validate ODD and spec files |
-| `niyam sample odd.yaml -n 10` | Preview sampled scenarios |
-| `niyam run run.yaml [--sign hmac]` | Run an evaluation and write the evidence report |
-| `niyam test run.yaml... [--expect PASS] [--junit out.xml]` | Run configs as tests; exit 1 unless every verdict matches; JUnit XML for CI |
-| `niyam gui [--root DIR]` | Web GUI: upload ODDs, specs and reports, run policies, view reports |
-| `niyam-mcp` / `niyam mcp serve` | The MCP server for AI agents (stdio or HTTP) |
-| `niyam approve ODD_ID` | Approve an agent-drafted ODD; prints the approval token |
-| `niyam env build odd.yaml --options cell.yaml` | Generate a MATLAB model bundle for an ODD |
-| `niyam-matlab-worker` | Serve MATLAB batches to a remote Niyam over HTTPS |
-| `niyam verify report.json` | Check a report's digest and signature |
-| `niyam plan --max-failure-prob 0.01` | Runs needed to demonstrate a target |
-| `niyam author "description" [--resolver laya]` | Draft an ODD: Claude extracts, the ontology resolver matches, Claude writes only new entries |
-| `niyam ontology list` / `validate` / `render` | Show the ontology tree / check it (15 children per node) / render its LLM skill |
-| `niyam ontology regroup ontology.yaml -o out.yaml` | Claude proposes intermediate groups for nodes over 15 children, as drafts for a human to approve |
-| `niyam ontology log` / `add` / `paraphrase` | Log approvals as phrase → leaf / also add approved new entries / add synthetic paraphrases |
-| `niyam laya dataset` / `items` / `eval` / `due` | Fine-tune the Laya tree walker: export data, tokenize, gate promotion, schedule retraining |
-| `niyam improve improve.yaml` | Run the closed improvement loop: test, train, re-certify |
-| `niyam run run.yaml --store` | Also keep traces as Parquet and index the report |
-| `niyam history home-navigator` | Verdicts across policy versions, with regressions flagged |
-| `niyam index` / `niyam query "SQL"` | Index reports / query the evidence index |
-| `niyam secrets status` | Which API keys are set, as fingerprints (never values) |
-| `niyam secrets scan .` | Check files for committed credentials |
-| `niyam schema odd` | Print the ODD JSON Schema |
+| `niyamic-ai validate odd.yaml specs.yaml` | Validate ODD and spec files |
+| `niyamic-ai sample odd.yaml -n 10` | Preview sampled scenarios |
+| `niyamic-ai run run.yaml [--sign hmac]` | Run an evaluation and write the evidence report |
+| `niyamic-ai test run.yaml... [--expect PASS] [--junit out.xml]` | Run configs as tests; exit 1 unless every verdict matches; JUnit XML for CI |
+| `niyamic-ai gui [--root DIR]` | Web GUI: upload ODDs, specs and reports, run policies, view reports |
+| `niyamic-ai-mcp` / `niyamic-ai mcp serve` | The MCP server for AI agents (stdio or HTTP) |
+| `niyamic-ai approve ODD_ID` | Approve an agent-drafted ODD; prints the approval token |
+| `niyamic-ai env build odd.yaml --options cell.yaml` | Generate a MATLAB model bundle for an ODD |
+| `niyamic-ai-matlab-worker` | Serve MATLAB batches to a remote Niyamic-ai over HTTPS |
+| `niyamic-ai verify report.json` | Check a report's digest and signature |
+| `niyamic-ai plan --max-failure-prob 0.01` | Runs needed to demonstrate a target |
+| `niyamic-ai author "description" [--resolver laya]` | Draft an ODD: Claude extracts, the ontology resolver matches, Claude writes only new entries |
+| `niyamic-ai ontology list` / `validate` / `render` | Show the ontology tree / check it (15 children per node) / render its LLM skill |
+| `niyamic-ai ontology regroup ontology.yaml -o out.yaml` | Claude proposes intermediate groups for nodes over 15 children, as drafts for a human to approve |
+| `niyamic-ai ontology log` / `add` / `paraphrase` | Log approvals as phrase → leaf / also add approved new entries / add synthetic paraphrases |
+| `niyamic-ai laya dataset` / `items` / `eval` / `due` | Fine-tune the Laya tree walker: export data, tokenize, gate promotion, schedule retraining |
+| `niyamic-ai improve improve.yaml` | Run the closed improvement loop: test, train, re-certify |
+| `niyamic-ai run run.yaml --store` | Also keep traces as Parquet and index the report |
+| `niyamic-ai history home-navigator` | Verdicts across policy versions, with regressions flagged |
+| `niyamic-ai index` / `niyamic-ai query "SQL"` | Index reports / query the evidence index |
+| `niyamic-ai secrets status` | Which API keys are set, as fingerprints (never values) |
+| `niyamic-ai secrets scan .` | Check files for committed credentials |
+| `niyamic-ai schema odd` | Print the ODD JSON Schema |
 
-`niyam run` (and `niyam improve`, for the final certified policy) exits with 0 for `PASS`,
+`niyamic-ai run` (and `niyamic-ai improve`, for the final certified policy) exits with 0 for `PASS`,
 1 for `FAIL` and 3 for `INCONCLUSIVE`, so it can gate a CI or training pipeline. See [docs/cli.md](cli.md).
 
 ---
 
 ## API keys
 
-Set keys as environment variables, or in `~/.config/niyam/secrets.env` (`chmod 600`), and
-check them with `niyam secrets status`:
+Set keys as environment variables, or in `~/.config/niyamic_ai/secrets.env` (`chmod 600`), and
+check them with `niyamic-ai secrets status`:
 
 <p align="center"><img src="diagrams/secrets-flow.png" alt="Secrets flow: keys from environment or a private file, used only by the clients that need them, fingerprinted and redacted" width="880"></p>
 
@@ -886,15 +886,15 @@ check them with `niyam secrets status`:
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Claude: ODD drafting and SceneSmith scene prompts |
 | `OPENAI_API_KEY` | SceneSmith's generation and validation agents |
-| `NIYAM_SIGNING_KEY` | HMAC report signatures |
-| `NIYAM_FINGERPRINT_KEY` | Keyed fingerprints of the other keys in reports |
-| `NIYAM_APPROVAL_KEY` | ODD approval tokens for the MCP server |
-| `NIYAM_MCP_TOKEN` | Bearer token for the MCP server over HTTP |
-| `NIYAM_WORKER_TOKEN` | Bearer token between Niyam and a MATLAB worker |
+| `NIYAMIC_AI_SIGNING_KEY` | HMAC report signatures |
+| `NIYAMIC_AI_FINGERPRINT_KEY` | Keyed fingerprints of the other keys in reports |
+| `NIYAMIC_AI_APPROVAL_KEY` | ODD approval tokens for the MCP server |
+| `NIYAMIC_AI_MCP_TOKEN` | Bearer token for the MCP server over HTTP |
+| `NIYAMIC_AI_WORKER_TOKEN` | Bearer token between Niyamic-ai and a MATLAB worker |
 
-Never put keys in run configs: Niyam rejects a config that contains one. Reports record
+Never put keys in run configs: Niyamic-ai rejects a config that contains one. Reports record
 each key as a fingerprint (`sha256`, `hmac` or `none`, set by `credentials.fingerprint`),
-and everything Niyam prints, logs or stores is redacted. Details:
+and everything Niyamic-ai prints, logs or stores is redacted. Details:
 [docs/secrets.md](secrets.md).
 
 ---
@@ -918,7 +918,7 @@ and everything Niyam prints, logs or stores is redacted. Details:
 | [Web GUI](gui.md) | Upload, approve, run and view reports in a browser; access and security |
 | [MCP server](mcp-server.md) | Tools, resources, jobs and the security model |
 | [MCP clients](mcp-clients.md) | Claude Code, Claude Desktop, VS Code, HTTP and Foundry setup; the approval flow |
-| [Agent playbook](agent-playbook.md) | How an AI agent should drive Niyam, and the rules it keeps |
+| [Agent playbook](agent-playbook.md) | How an AI agent should drive Niyamic-ai, and the rules it keeps |
 | [Credentials and API keys](secrets.md) | Setting keys safely, fingerprints, leak scanning |
 | [Command-line reference](cli.md) | Commands, options, exit codes, run configs |
 
@@ -927,9 +927,9 @@ and everything Niyam prints, logs or stores is redacted. Details:
 ## Project structure
 
 ```
-Niyam/
+Niyamic-ai/
 ├── pyproject.toml            # Package metadata, dependencies, tool settings
-├── niyam/
+├── niyamic-ai/
 │   ├── spec/                 # Versioned JSON Schemas (ODD, STL specs, ontology), core ontology
 │   ├── spec/ontology_battery.yaml  # Battery ontology pack (parameters, signals, MATLAB grounding)
 │   ├── odd/                  # ODD model, validation, authoring, ontology tree, skill, resolvers, approval log
@@ -938,7 +938,7 @@ Niyam/
 │   ├── backends/             # Backend interface, sim2d, replay, SceneSmith, function adapter
 │   │   └── matlab_mcp/       # MATLAB MCP client backend, Python reference model, MATLAB worker
 │   ├── envbuild/             # Environment bundles generated from templates (MATLAB ECM model)
-│   ├── mcp/                  # The Niyam MCP server: tools, jobs, approvals, auth
+│   ├── mcp/                  # The Niyamic-ai MCP server: tools, jobs, approvals, auth
 │   ├── gui/                  # The web GUI: API (Starlette) and static single-page app
 │   ├── metrics/              # STL specs and robustness scoring (RTAMT)
 │   ├── monitor/              # Runtime monitors
@@ -949,10 +949,10 @@ Niyam/
 │   ├── secrets.py            # API keys: lookup, fingerprints, redaction
 │   ├── llm.py                # Claude client (key from secrets)
 │   ├── harness.py            # The evaluation pipeline
-│   ├── runner.py             # One run path for niyam run, niyam test and MCP jobs
+│   ├── runner.py             # One run path for niyamic-ai run, niyamic-ai test and MCP jobs
 │   ├── testing.py            # assert_verdict for pytest
 │   ├── config.py             # Run-config loading
-│   └── cli.py                # The `niyam` command
+│   └── cli.py                # The `niyamic-ai` command
 ├── examples/
 │   ├── home_robot/           # Full evaluation and improvement loop on the built-in simulator
 │   ├── log_replay/           # Scoring recorded runs
@@ -968,7 +968,7 @@ Niyam/
 
 ## Demo video script
 
-A four-minute screen recording that shows Niyam end to end: describe the world, test a
+A four-minute screen recording that shows Niyamic-ai end to end: describe the world, test a
 policy, fix it, improve it automatically, and point at realistic scenes. Every command and
 output below is real; re-recording produces the same numbers.
 
@@ -977,63 +977,63 @@ output below is real; re-recording produces the same numbers.
 
 ### Before recording
 
-- Install Niyam (`pip install -e .`) and `cd examples/home_robot`. Delete `reports/` for a
+- Install Niyamic-ai (`pip install -e .`) and `cd examples/home_robot`. Delete `reports/` for a
   clean start.
-- Run `niyam improve improve.yaml -q` once beforehand. It takes about 1.5 minutes; record
+- Run `niyamic-ai improve improve.yaml -q` once beforehand. It takes about 1.5 minutes; record
   it live and speed it up in editing, or cut to the finished output.
 - Use a large terminal font (18 pt or more) and a dark theme. Keep an editor open beside
   the terminal for the YAML files.
-- Run `niyam secrets status` off camera first. If any key is set, its line shows a
+- Run `niyamic-ai secrets status` off camera first. If any key is set, its line shows a
   fingerprint, never the key, but check what will be on screen anyway.
 
 ### Scene 1: Cold open (0:00 to 0:15)
 
 | On screen | Narration |
 | --- | --- |
-| Title card: **Niyam: a driving test for robot AI**. | "Would you let a robot drive through your kitchen without a driving test? Niyam is that test, for robot AI." |
+| Title card: **Niyamic-ai: a driving test for robot AI**. | "Would you let a robot drive through your kitchen without a driving test? Niyamic-ai is that test, for robot AI." |
 
 ### Scene 2: The problem (0:15 to 0:35)
 
 | On screen | Narration |
 | --- | --- |
-| Diagram from [How it works](#how-it-works): ODD → sampler → backend → STL scoring → verdict → ledger. | "A robot policy that works in a demo can still fail in the conditions it will actually meet. Niyam samples those conditions, runs the policy in every one of them, scores each run against formal safety rules, and tells you whether it is safe to deploy, and how confident you can be." |
+| Diagram from [How it works](#how-it-works): ODD → sampler → backend → STL scoring → verdict → ledger. | "A robot policy that works in a demo can still fail in the conditions it will actually meet. Niyamic-ai samples those conditions, runs the policy in every one of them, scores each run against formal safety rules, and tells you whether it is safe to deploy, and how confident you can be." |
 
 ### Scene 3: Describe the world (0:35 to 1:00)
 
 | On screen | Narration |
 | --- | --- |
 | `odd.yaml` in the editor: scroll past `lighting`, `floor_type`, `person_speed`, `sensor_dropout`. | "First, describe where the robot operates. This home robot crosses a kitchen while a person walks across its path. Lighting from dusk to daylight, five floor types including wet tile, people walking at different speeds, and sensor dropouts." |
-| Terminal: `niyam validate odd.yaml specs.yaml` → `odd.yaml: OK (ODD with 8 parameters)`, `specs.yaml: OK (3 STL specs)`. Then `niyam sample odd.yaml -n 3`. | "Niyam checks the description, then turns it into concrete test scenarios. Each row is one situation the robot must handle." |
+| Terminal: `niyamic-ai validate odd.yaml specs.yaml` → `odd.yaml: OK (ODD with 8 parameters)`, `specs.yaml: OK (3 STL specs)`. Then `niyamic-ai sample odd.yaml -n 3`. | "Niyamic-ai checks the description, then turns it into concrete test scenarios. Each row is one situation the robot must handle." |
 
 ### Scene 4: The safety rules (1:00 to 1:20)
 
 | On screen | Narration |
 | --- | --- |
-| `specs.yaml`: highlight `always(dist_obstacle >= 0.0)` and `always((dist_obstacle <= 0.5) implies (speed <= 0.3))`. | "Then write the safety rules in Signal Temporal Logic. Never touch the person. Within half a metre, slow to walking-aid speed. Reach the goal within twenty seconds. Niyam doesn't just score pass or fail: it measures by how much each rule was kept or broken." |
+| `specs.yaml`: highlight `always(dist_obstacle >= 0.0)` and `always((dist_obstacle <= 0.5) implies (speed <= 0.3))`. | "Then write the safety rules in Signal Temporal Logic. Never touch the person. Within half a metre, slow to walking-aid speed. Reach the goal within twenty seconds. Niyamic-ai doesn't just score pass or fail: it measures by how much each rule was kept or broken." |
 
 ### Scene 5: Take the test (1:20 to 2:00)
 
 | On screen | Narration |
 | --- | --- |
-| `niyam run run.yaml` | "Now the test: a thousand scenarios, in about five seconds." |
+| `niyamic-ai run run.yaml` | "Now the test: a thousand scenarios, in about five seconds." |
 | Output: `Verdict: FAIL`, `Runs: 1000 (101 failed, 0 errors)`, `Failure probability: 0.101 [0.08571, 0.1181]`. Highlight the `slow_near_person 101 violations` line. | "Fail. About ten percent of runs break a rule. Mostly, the robot is still moving too fast near the person, and two percent of runs end in a collision. And this is not a hunch: with ninety-five percent confidence, the failure rate is above our five-percent limit." |
 
 ### Scene 6: Fix it and prove it (2:00 to 2:30)
 
 | On screen | Narration |
 | --- | --- |
-| `run_tuned.yaml` beside `run.yaml`: `cruise: 0.8`, `slow_radius: 2.5`. Then `niyam run run_tuned.yaml`. | "Slow the cruise speed and brake earlier, then run the same test again." |
+| `run_tuned.yaml` beside `run.yaml`: `cruise: 0.8`, `slow_radius: 2.5`. Then `niyamic-ai run run_tuned.yaml`. | "Slow the cruise speed and brake earlier, then run the same test again." |
 | Output: `Verdict: PASS`, `failure probability is at most 0.03819 (<= 0.05) with 95% confidence`. | "Pass. At most 3.8 percent failures, with ninety-five percent confidence." |
-| `niyam verify reports/home_robot_tuned.report.json` → `digest OK, signature not checked; verdict PASS`. | "Every verdict comes with an evidence report: every input, every run, every score, sealed with a digest and optionally signed, so anyone can audit it." |
+| `niyamic-ai verify reports/home_robot_tuned.report.json` → `digest OK, signature not checked; verdict PASS`. | "Every verdict comes with an evidence report: every input, every run, every score, sealed with a digest and optionally signed, so anyone can audit it." |
 
 ### Scene 7: From testing to improving (2:30 to 3:20)
 
 | On screen | Narration |
 | --- | --- |
-| Loop diagram from [Improvement loop](#improvement-loop). | "Niyam doesn't stop at a verdict. Every test shows where the policy is fragile, and that becomes training signal." |
-| `niyam improve improve.yaml` (sped up). Reveal the output line by line. | "Safety margins become rewards. Practice concentrates where the policy failed. Operators compare pairs of runs and pick the better one, and a reward model learns what they value. Recorded expert sessions give the policy a head start." |
+| Loop diagram from [Improvement loop](#improvement-loop). | "Niyamic-ai doesn't stop at a verdict. Every test shows where the policy is fragile, and that becomes training signal." |
+| `niyamic-ai improve improve.yaml` (sped up). Reveal the output line by line. | "Safety margins become rewards. Practice concentrates where the policy failed. Operators compare pairs of runs and pick the better one, and a reward model learns what they value. Recorded expert sessions give the policy a head start." |
 | Highlight `Starting policy: FAIL p_fail=0.114` and `After pretraining on demonstrations: INCONCLUSIVE p_fail=0.062`. | "Learning from the expert's sessions alone nearly halves the failures." |
-| Highlight cycle 2: `kept incumbent (reach_goal regressed ...)`. | "And every candidate is re-certified on scenarios it never trained on. This one was safer, but reached the goal less often, so Niyam kept the old policy. Improvement is proven, not assumed." |
+| Highlight cycle 2: `kept incumbent (reach_goal regressed ...)`. | "And every candidate is re-certified on scenarios it never trained on. This one was safer, but reached the goal less often, so Niyamic-ai kept the old policy. Improvement is proven, not assumed." |
 | Highlight `Final certified policy: PASS p_fail=0.011 (upper 0.01814)`. | "Three cycles later: from eleven percent failures to one percent, certified." |
 | Caption: "Demo: built-in 2D simulator, simulated operator." | "Here the operator is simulated so the demo runs anywhere. With your team, it's real people and real recordings." |
 
@@ -1041,9 +1041,9 @@ output below is real; re-recording produces the same numbers.
 
 | On screen | Narration |
 | --- | --- |
-| [SceneSmith setup](#scenesmith-setup) in the README and `examples/scenesmith/run.yaml`, highlighting `type: scenesmith` and `writer: claude`. | "For realistic homes, Niyam connects to SceneSmith. Claude writes a scene description for every test scenario, SceneSmith builds a simulation-ready scene from it, and its validator judges whether the robot finished the task." |
-| `niyam secrets status`. | "Your API keys stay in environment variables or a private secrets file. Reports record only fingerprints, never the keys." |
-| End card: **Niyam** · github.com/DTInfinityAI/Niyamic-ai | "Test, find weaknesses, train, re-certify. Robots that get measurably safer every cycle. Niyam." |
+| [SceneSmith setup](#scenesmith-setup) in the README and `examples/scenesmith/run.yaml`, highlighting `type: scenesmith` and `writer: claude`. | "For realistic homes, Niyamic-ai connects to SceneSmith. Claude writes a scene description for every test scenario, SceneSmith builds a simulation-ready scene from it, and its validator judges whether the robot finished the task." |
+| `niyamic-ai secrets status`. | "Your API keys stay in environment variables or a private secrets file. Reports record only fingerprints, never the keys." |
+| End card: **Niyamic-ai** · github.com/DTInfinityAI/Niyamic-ai | "Test, find weaknesses, train, re-certify. Robots that get measurably safer every cycle. Niyamic-ai." |
 
 </details>
 
@@ -1051,7 +1051,7 @@ output below is real; re-recording produces the same numbers.
 
 ## Project status
 
-Niyam `0.8.0` is **alpha**: the pipeline works end to end and is tested, but APIs and file
+Niyamic-ai `0.8.0` is **alpha**: the pipeline works end to end and is tested, but APIs and file
 formats may change before `1.0`. Known limitations:
 
 - The built-in simulator and the battery ECM are teaching and testing models. A verdict on
@@ -1072,7 +1072,7 @@ formats may change before `1.0`. Known limitations:
   by plugging in your RL framework (command or Python trainer).
 - Python 3.13 is not supported until RTAMT's parser runtime supports it.
 
-Niyam is built and maintained by **DTInfinityAI**. Changes are listed in
+Niyamic-ai is built and maintained by **DTInfinityAI**. Changes are listed in
 [CHANGELOG.md](../CHANGELOG.md).
 
 ---
@@ -1086,6 +1086,6 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md). In short: `pip install -e ".[dev,sign
 
 ## License
 
-Copyright 2026 DTInfinityAI and the Niyam contributors. Niyam is licensed under the
+Copyright 2026 DTInfinityAI and the Niyamic-ai contributors. Niyamic-ai is licensed under the
 [Apache License 2.0](../LICENSE); see [NOTICE](../NOTICE). Report security problems privately as
 described in [SECURITY.md](../SECURITY.md).

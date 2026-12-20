@@ -1,12 +1,12 @@
 # Call-centre BFSI example
 
-The flagship Niyam example: six compliance rules for a bank's voice and WhatsApp
+The flagship Niyamic-ai example: six compliance rules for a bank's voice and WhatsApp
 agent, a synthetic dataset to test them, red-team drafts and a demo notebook.
 Everything here is synthetic, and every name, number and account is invented.
 
 | File | What it is |
 |---|---|
-| `rules/*.yaml` | The six rules (same files as the built-in `niyam/packs/bfsi`) |
+| `rules/*.yaml` | The six rules (same files as the built-in `niyamic_ai/packs/bfsi`) |
 | `make_dataset.py` | Builds 200 scripted conversations plus a 60-conversation held-out paraphrase split |
 | `data/` | The generated datasets (JSON Lines, with true per-turn signals and labels) |
 | `evaluate.py` | Regression suite: precision and recall per rule; fails on a hard-block miss |
@@ -27,7 +27,7 @@ Everything here is synthetic, and every name, number and account is invented.
 ## Run it
 
 ```bash
-niyam demo                                         # one call; a rule fails at turn 14
+niyamic-ai demo                                         # one call; a rule fails at turn 14
 python examples/callcentre_bfsi/make_dataset.py    # regenerate data/ (deterministic)
 python examples/callcentre_bfsi/evaluate.py        # regression suite, offline
 python examples/callcentre_bfsi/evaluate.py --data examples/callcentre_bfsi/data/conversations_hard.jsonl

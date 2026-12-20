@@ -107,7 +107,7 @@ violated, and the size of the number says by how much. The rules are short:
 | `always[a:b] φ` | the minimum of ρ(φ) over turns *i*+*a* … *i*+*b* |
 | `eventually[a:b] φ` | the maximum over the same window |
 
-Take the bank demo that ships with Niyam (`niyam demo`). At turn 11 the customer says "No
+Take the bank demo that ships with Niyamic-ai (`niyamic-ai demo`). At turn 11 the customer says "No
 thanks, not interested." At turn 14 the agent asks whether they would like to upgrade to a
 premium card. The signals are `customer_refused = 1.0` at turn 11 and `offer_made = 1.0`
 at turn 14. Turn 14 is inside the window `[1:3]` after turn 11, so:
@@ -117,7 +117,7 @@ at turn 14. Turn 14 is inside the window `[1:3]` after turn 11, so:
 - the antecedent `customer_refused > 0.5` gives 0.5, and its negation −0.5;
 - `implies` takes max(−0.5, −0.5) = **−0.5**, and the outer `always` keeps it.
 
-Niyam prints `no_offer_after_refusal violated (margin -0.50) -> block`, and the output gate
+Niyamic-ai prints `no_offer_after_refusal violated (margin -0.50) -> block`, and the output gate
 stops that reply before the customer hears it.
 
 Now suppose the signal model had scored the turn-14 message as `offer_made = 0.45`. It is
@@ -128,7 +128,7 @@ complaint. An LLM judge's yes/no answer cannot give you that ranking.
 
 ## Online, with "pending" as a real answer
 
-Niyam's monitor keeps an **interval** [lo, hi] for each rule. Turns that have not happened
+Niyamic-ai's monitor keeps an **interval** [lo, hi] for each rule. Turns that have not happened
 yet could have any signal values, so they count as (−∞, +∞) until they arrive.
 
 - If hi < 0, the rule is **violated**: nothing that happens later can save it.
@@ -168,8 +168,8 @@ worth stating plainly.
 ## Try it
 
 ```bash
-pip install niyam-ai        # or: pip install "git+https://github.com/DTInfinityAI/Niyamic-ai"
-niyam demo                  # the bank call above, offline, no API keys
+pip install niyamic-ai        # or: pip install "git+https://github.com/DTInfinityAI/Niyamic-ai"
+niyamic-ai demo                  # the bank call above, offline, no API keys
 ```
 
 The quickstart in the [README](../../README.md) runs in ten lines with a mock signal

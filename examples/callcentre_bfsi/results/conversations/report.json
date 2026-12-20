@@ -2,7 +2,7 @@
   "dataset": "data/conversations.jsonl",
   "reports": [
     {
-      "system": "Niyam (keyword signals, offline) - conversations",
+      "system": "Niyamic-ai (keyword signals, offline) - conversations",
       "conversations": 200,
       "turns": 3139,
       "passed": true,
@@ -96,7 +96,7 @@
       ]
     },
     {
-      "system": "Niyam with oracle signals (isolates the monitor)",
+      "system": "Niyamic-ai with oracle signals (isolates the monitor)",
       "conversations": 200,
       "turns": 3139,
       "passed": true,

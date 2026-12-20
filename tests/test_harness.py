@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 import pytest
 
-from niyam import evaluate
-from niyam.backends import FunctionBackend, HomeNavSim
-from niyam.backends.sim2d import cautious_policy
-from niyam.ledger import verify_report
-from niyam.sampler import ImportanceSampler, MonteCarloSampler, StratifiedSampler
-from niyam.verdict import Status, VerdictConfig
+from niyamic_ai import evaluate
+from niyamic_ai.backends import FunctionBackend, HomeNavSim
+from niyamic_ai.backends.sim2d import cautious_policy
+from niyamic_ai.ledger import verify_report
+from niyamic_ai.sampler import ImportanceSampler, MonteCarloSampler, StratifiedSampler
+from niyamic_ai.verdict import Status, VerdictConfig
 
 
 def run(odd, specs, sampler, n=40, **kwargs):

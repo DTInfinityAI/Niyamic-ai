@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 self="scripts/check_branding.sh"
-named='v[e]rdy|o[c]eaneering|d[e]ep ?thought|d[t]i\.ai'
+named='n[i]yam($|[^i])|v[e]rdy|o[c]eaneering|d[e]ep ?thought|d[t]i\.ai'
 
 hits=$(git ls-files -z | grep -zv -e '\.png$' |
        xargs -0 grep -nIE -i "${named}" -- 2>/dev/null || true)

@@ -5,7 +5,7 @@ This code of conduct is adapted from the
 
 ## Our pledge
 
-We pledge to make participation in the Niyam community a harassment-free experience for
+We pledge to make participation in the Niyamic-ai community a harassment-free experience for
 everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex
 characteristics, gender identity and expression, level of experience, education,
 socio-economic status, nationality, personal appearance, race, caste, colour, religion, or

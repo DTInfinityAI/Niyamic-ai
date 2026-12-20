@@ -1,15 +1,15 @@
 flowchart TD
-    subgraph write ["Every niyam run --store"]
+    subgraph write ["Every niyamic-ai run --store"]
         direction LR
-        run["niyam run --store"] --> report[("Signed evidence report<br/>source of truth,<br/>records each trace_sha256")]
+        run["niyamic-ai run --store"] --> report[("Signed evidence report<br/>source of truth,<br/>records each trace_sha256")]
         run --> traces["Run traces"]
-        traces -->|"addressed by SHA-256"| store[("Trace store<br/>.niyam/store/batches/*.parquet")]
+        traces -->|"addressed by SHA-256"| store[("Trace store<br/>.niyamic-ai/store/batches/*.parquet")]
     end
     subgraph read ["Index and ask questions"]
         direction LR
-        others["Other reports<br/>*.report.json"] -->|"niyam index"| index[("DuckDB index<br/>star schema, index_v1.sql<br/>rollouts point into the trace store")]
-        index --> history["niyam history<br/>verdicts per suite,<br/>regressions"]
-        index --> query["niyam query<br/>read-only SQL"]
+        others["Other reports<br/>*.report.json"] -->|"niyamic-ai index"| index[("DuckDB index<br/>star schema, index_v1.sql<br/>rollouts point into the trace store")]
+        index --> history["niyamic-ai history<br/>verdicts per suite,<br/>regressions"]
+        index --> query["niyamic-ai query<br/>read-only SQL"]
         history -->|"--fail-on-regression"| gate{"CI release gate"}
     end
-    write -->|"digest checked, then indexed;<br/>niyam index --rebuild regenerates it"| read
+    write -->|"digest checked, then indexed;<br/>niyamic-ai index --rebuild regenerates it"| read

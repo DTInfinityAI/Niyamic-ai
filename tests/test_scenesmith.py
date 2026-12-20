@@ -7,18 +7,18 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from niyam import VerdictConfig, evaluate
-from niyam.backends.scenesmith import (
+from niyamic_ai import VerdictConfig, evaluate
+from niyamic_ai.backends.scenesmith import (
     ClaudePromptWriter,
     PolicyOutcome,
     SceneSmithBackend,
     TemplatePromptWriter,
 )
-from niyam.config import ConfigError, load_run_config
-from niyam.metrics import STLSpec
-from niyam.odd import validate_odd
-from niyam.sampler import MonteCarloSampler
-from niyam.secrets import SecretError
+from niyamic_ai.config import ConfigError, load_run_config
+from niyamic_ai.metrics import STLSpec
+from niyamic_ai.odd import validate_odd
+from niyamic_ai.sampler import MonteCarloSampler
+from niyamic_ai.secrets import SecretError
 
 FAKE_OPENAI = "sk-" + "proj-" + "Q1w2E3r4" * 5
 FAKE_ANTHROPIC = "sk-ant-" + "api03-" + "P0o9I8u7" * 6
@@ -81,7 +81,7 @@ def scenesmith_dir(tmp_path):
 
 @pytest.fixture
 def keys(monkeypatch, tmp_path):
-    monkeypatch.setenv("NIYAM_SECRETS_FILE", str(tmp_path / "none.env"))
+    monkeypatch.setenv("NIYAMIC_AI_SECRETS_FILE", str(tmp_path / "none.env"))
     monkeypatch.setenv("OPENAI_API_KEY", FAKE_OPENAI)
     monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_ANTHROPIC)
     monkeypatch.setenv("UNRELATED_TOKEN", "do-not-pass-me")
@@ -228,11 +228,11 @@ def test_claude_prompt_writer_caches(tmp_path):
 
 def test_claude_writer_uses_secret(monkeypatch, tmp_path):
     anthropic = pytest.importorskip("anthropic")
-    monkeypatch.setenv("NIYAM_SECRETS_FILE", str(tmp_path / "none.env"))
+    monkeypatch.setenv("NIYAMIC_AI_SECRETS_FILE", str(tmp_path / "none.env"))
     monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_ANTHROPIC)
     seen = {}
     monkeypatch.setattr(anthropic, "Anthropic", lambda **kw: seen.update(kw) or "client")
-    from niyam.llm import claude_client
+    from niyamic_ai.llm import claude_client
 
     assert claude_client() == "client" and seen == {"api_key": FAKE_ANTHROPIC}
 

@@ -1,4 +1,4 @@
-from niyam import Guard, rule
+from niyamic_ai import Guard, rule
 
 guard = Guard.quick(
     [rule("no_upsell_after_no", "always(no > 0.5 -> not eventually[1:3](offer > 0.5))")],

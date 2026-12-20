@@ -9,9 +9,9 @@ import pytest
 import yaml
 from conftest import EXAMPLES
 
-from niyam.backends import HomeNavSim
-from niyam.cli import main
-from niyam.improve import (
+from niyamic_ai.backends import HomeNavSim
+from niyamic_ai.cli import main
+from niyamic_ai.improve import (
     BradleyTerryRewardModel,
     CLILabeler,
     CommandTrainer,
@@ -35,13 +35,13 @@ from niyam.improve import (
     run_features,
     select_pairs,
 )
-from niyam.improve.config import load_loop_config
-from niyam.improve.loop import CertificationResult, _promote
-from niyam.metrics import STLSpec, load_specs
-from niyam.odd import load_odd
-from niyam.sampler import MonteCarloSampler
-from niyam.sampler.base import Scenario
-from niyam.verdict import VerdictConfig
+from niyamic_ai.improve.config import load_loop_config
+from niyamic_ai.improve.loop import CertificationResult, _promote
+from niyamic_ai.metrics import STLSpec, load_specs
+from niyamic_ai.odd import load_odd
+from niyamic_ai.sampler import MonteCarloSampler
+from niyamic_ai.sampler.base import Scenario
+from niyamic_ai.verdict import VerdictConfig
 
 HOME = EXAMPLES / "home_robot"
 sys.path.insert(0, str(HOME))
@@ -243,7 +243,7 @@ prefs = (data / "preferences.jsonl").read_text().splitlines()
 
 def test_command_trainer(tmp_path, home, monkeypatch):
     odd, specs = home
-    monkeypatch.setenv("NIYAM_SECRETS_FILE", str(tmp_path / "none.env"))
+    monkeypatch.setenv("NIYAMIC_AI_SECRETS_FILE", str(tmp_path / "none.env"))
     monkeypatch.setenv("TRAINER_TOKEN", "x" * 20)
     monkeypatch.setenv("UNRELATED", "y")
     (tmp_path / "train.py").write_text(TRAIN_SCRIPT)
@@ -319,7 +319,7 @@ def test_loop_end_to_end(tmp_path, home):
     out = tmp_path / "out"
     assert len((out / "preferences.jsonl").read_text().splitlines()) == 16
     report = json.loads((out / "loop.report.json").read_text())
-    from niyam.ledger import verify_report
+    from niyamic_ai.ledger import verify_report
 
     assert verify_report(report)["digest_ok"]
     assert report["inputs"]["kind"] == "improvement_loop"

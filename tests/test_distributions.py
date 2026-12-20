@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from niyam.odd import Parameter
-from niyam.sampler import DistributionError, distribution_for
+from niyamic_ai.odd import Parameter
+from niyamic_ai.sampler import DistributionError, distribution_for
 
 
 def numeric(dist, rng=(0.0, 10.0), type_="continuous"):

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from niyam.backends.matlab_mcp.ecm import controller, load_shape, simulate
+from niyamic_ai.backends.matlab_mcp.ecm import controller, load_shape, simulate
 
 BATTERY = Path(__file__).resolve().parents[2] / "examples" / "battery_bms"
 

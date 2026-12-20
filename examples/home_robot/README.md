@@ -11,21 +11,21 @@ test question: **is this navigation policy safe enough to deploy?**
 | `run.yaml` | Baseline tuning, 1000 stratified scenarios, target ≤ 5% failures |
 | `run_tuned.yaml` | Same tests, conservative tuning |
 | `run_collisions.yaml` | Collisions only, target ≤ 1%, with importance sampling |
-| `run_v1_2.yaml` | Release 1.2.0, a "faster" retune that regresses: for `niyam history` |
+| `run_v1_2.yaml` | Release 1.2.0, a "faster" retune that regresses: for `niyamic-ai history` |
 | `improve.yaml` | Improvement loop: take the baseline from `FAIL` to a certified `PASS` |
 | `simulated_operator.py` | Stand-in operator: expert driving style and pairwise preferences |
 | `demos/operator.jsonl`, `make_demos.py` | Recorded "operator" sessions, and the script that records them |
 
-Scenarios run on Niyam's built-in 2D simulator (`sim2d`), so no external simulator is
+Scenarios run on Niyamic-ai's built-in 2D simulator (`sim2d`), so no external simulator is
 needed. Results describe that simulator, not a real robot.
 
 ## Run
 
 ```bash
-niyam validate odd.yaml specs.yaml
-niyam run run.yaml
-niyam run run_tuned.yaml
-niyam run run_collisions.yaml
+niyamic-ai validate odd.yaml specs.yaml
+niyamic-ai run run.yaml
+niyamic-ai run run_tuned.yaml
+niyamic-ai run run_collisions.yaml
 ```
 
 ## Results
@@ -52,8 +52,8 @@ tuning in `run.yaml`, or edit `policy.py`, and run again to compare.
 
 ```bash
 pip install -e "../..[store]"
-niyam run run.yaml --store && niyam run run_tuned.yaml --store && niyam run run_v1_2.yaml --store
-niyam history home-navigator --by-spec
+niyamic-ai run run.yaml --store && niyamic-ai run run_tuned.yaml --store && niyamic-ai run run_v1_2.yaml --store
+niyamic-ai history home-navigator --by-spec
 ```
 
 The configs declare `policy_name: home-navigator` and versions 1.0.0, 1.1.0 and 1.2.0.
@@ -63,7 +63,7 @@ regression. See [docs/evidence-store.md](../../docs/evidence-store.md).
 ## Improve it automatically
 
 ```bash
-niyam improve improve.yaml       # about 1.5 minutes
+niyamic-ai improve improve.yaml       # about 1.5 minutes
 ```
 
 | Stage | Held-out failure rate | Verdict |

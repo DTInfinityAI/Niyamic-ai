@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from niyam.ledger import (
+from niyamic_ai.ledger import (
     IntegrityError,
     SignatureError,
     build_report,

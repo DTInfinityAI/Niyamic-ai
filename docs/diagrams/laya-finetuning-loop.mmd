@@ -1,14 +1,14 @@
 flowchart TD
-    approvals["Human approvals of drafted ODDs"] -->|"niyam ontology log"| log[("Approval log<br/>phrase to leaf")]
-    log <-->|"niyam ontology paraphrase"| syn["Synthetic paraphrases<br/>train only"]
-    log --> dataset["niyam laya dataset<br/>one example per tree level"]
+    approvals["Human approvals of drafted ODDs"] -->|"niyamic-ai ontology log"| log[("Approval log<br/>phrase to leaf")]
+    log <-->|"niyamic-ai ontology paraphrase"| syn["Synthetic paraphrases<br/>train only"]
+    log --> dataset["niyamic-ai laya dataset<br/>one example per tree level"]
     tree[("Current ontology tree")] --> dataset
     dataset --> train["train.jsonl"]
     dataset --> held["heldout.jsonl<br/>human approvals only"]
-    train -->|"niyam laya items"| ft["Laya fine-tuning script<br/>RLCD + calibration"]
+    train -->|"niyamic-ai laya items"| ft["Laya fine-tuning script<br/>RLCD + calibration"]
     ft --> ckpt["Candidate checkpoint"]
-    ckpt --> gate{"niyam laya eval<br/>per-level accuracy + ECE vs current"}
+    ckpt --> gate{"niyamic-ai laya eval<br/>per-level accuracy + ECE vs current"}
     held --> gate
-    gate -->|"PROMOTE"| walker["laya-tree resolver in niyam author"]
+    gate -->|"PROMOTE"| walker["laya-tree resolver in niyamic-ai author"]
     gate -->|"KEEP CURRENT"| current["Current checkpoint stays"]
     walker -->|"new drafts"| approvals

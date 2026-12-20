@@ -2,7 +2,7 @@
 
 ## r/LocalLLaMA
 
-**Title:** Niyam: temporal guardrails for agents ("never X within 3 turns of Y"), works with local models as the signal provider
+**Title:** Niyamic-ai: temporal guardrails for agents ("never X within 3 turns of Y"), works with local models as the signal provider
 
 **Body:**
 
@@ -33,11 +33,11 @@ Repo: https://github.com/DTInfinityAI/Niyamic-ai · Write-up: [link]
 
 ## r/MachineLearning
 
-**Title:** [P] Niyam: online STL monitoring with robustness margins for conversational agents
+**Title:** [P] Niyamic-ai: online STL monitoring with robustness margins for conversational agents
 
 **Body:**
 
-Niyam applies signal temporal logic to dialogue. Each turn yields signals in [0, 1], which
+Niyamic-ai applies signal temporal logic to dialogue. Each turn yields signals in [0, 1], which
 come from a model, keywords or labels. Rules are STL formulas over turn-indexed or
 time-indexed windows (`always`, `eventually`, `once`, `historically`, `until`, `since`,
 `prev`).

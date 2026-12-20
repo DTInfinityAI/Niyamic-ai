@@ -1,4 +1,4 @@
-### Niyam (keyword signals, offline) - conversations
+### Niyamic-ai (keyword signals, offline) - conversations
 
 200 conversations, 3139 turns. Per-turn latency p50 0.111 ms, p95 0.142 ms.
 
@@ -13,7 +13,7 @@
 
 Suite: **PASS**
 
-### Niyam with oracle signals (isolates the monitor)
+### Niyamic-ai with oracle signals (isolates the monitor)
 
 200 conversations, 3139 turns. Per-turn latency p50 0.091 ms, p95 0.118 ms.
 

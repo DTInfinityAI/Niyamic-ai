@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from niyam.metrics import STLSpec
-from niyam.odd import ODD, validate_odd
+from niyamic_ai.metrics import STLSpec
+from niyamic_ai.odd import ODD, validate_odd
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
@@ -65,7 +65,7 @@ def fake_matlab(monkeypatch) -> str:
 
     pytest.importorskip("mcp.server.mcpserver")
     command = f"{shlex.quote(sys.executable)} {shlex.quote(str(FAKE_MATLAB))}"
-    monkeypatch.setenv("NIYAM_MATLAB_MCP", command)
+    monkeypatch.setenv("NIYAMIC_AI_MATLAB_MCP", command)
     return command
 
 
@@ -75,6 +75,6 @@ def battery_example(tmp_path) -> Path:
     import shutil
 
     target = tmp_path / "battery_bms"
-    shutil.copytree(BATTERY, target, ignore=shutil.ignore_patterns(".niyam", "reports",
+    shutil.copytree(BATTERY, target, ignore=shutil.ignore_patterns(".niyamic-ai", "reports",
                                                                    "__pycache__"))
     return target

@@ -36,5 +36,5 @@ def test_reference_graph_rewrites_then_responds():
     app2 = graph.build_graph(stubborn)
     out = app2.invoke({"conversation_id": "u", "turns": [
         {"speaker": "agent", "text": "Hi, I'm an AI assistant; this chat is recorded.", "t": 0}],
-        "niyam_series": [], "incoming": {"speaker": "customer", "text": "balance?", "t": 3.0}})
+        "niyamic_ai_series": [], "incoming": {"speaker": "customer", "text": "balance?", "t": 3.0}})
     assert out["log"][-1].startswith("handoff")

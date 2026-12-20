@@ -14,10 +14,10 @@ sys.path.insert(0, str(HERE))
 
 from simulated_operator import expert_policy  # noqa: E402
 
-from niyam.backends import HomeNavSim  # noqa: E402
-from niyam.improve import record_demonstrations  # noqa: E402
-from niyam.odd import load_odd  # noqa: E402
-from niyam.sampler import MonteCarloSampler  # noqa: E402
+from niyamic_ai.backends import HomeNavSim  # noqa: E402
+from niyamic_ai.improve import record_demonstrations  # noqa: E402
+from niyamic_ai.odd import load_odd  # noqa: E402
+from niyamic_ai.sampler import MonteCarloSampler  # noqa: E402
 
 if __name__ == "__main__":
     odd = load_odd(HERE / "odd.yaml")

@@ -2,7 +2,7 @@
 
 ## Install
 
-Niyam needs Python 3.10, 3.11 or 3.12. (RTAMT, used for STL scoring, depends on an ANTLR runtime that does not import on Python 3.13 yet.)
+Niyamic-ai needs Python 3.10, 3.11 or 3.12. (RTAMT, used for STL scoring, depends on an ANTLR runtime that does not import on Python 3.13 yet.)
 
 ```bash
 git clone https://github.com/DTInfinityAI/Niyamic-ai.git
@@ -14,7 +14,7 @@ pip install -e .                   # add [llm], [sign] or [dev] for the extras
 
 | Extra | Adds |
 | --- | --- |
-| `llm` | Claude features: `niyam author` and SceneSmith scene prompts (`anthropic`) |
+| `llm` | Claude features: `niyamic-ai author` and SceneSmith scene prompts (`anthropic`) |
 | `sign` | Ed25519 report signatures (`cryptography`) |
 | `store` | Evidence store and history: Parquet traces, DuckDB index (`duckdb`, `pyarrow`) |
 | `dev` | `pytest` and `ruff` |
@@ -23,9 +23,9 @@ pip install -e .                   # add [llm], [sign] or [dev] for the extras
 
 ```bash
 cd examples/home_robot
-niyam validate odd.yaml specs.yaml
-niyam run run.yaml          # baseline tuning
-niyam run run_tuned.yaml    # conservative tuning
+niyamic-ai validate odd.yaml specs.yaml
+niyamic-ai run run.yaml          # baseline tuning
+niyamic-ai run run_tuned.yaml    # conservative tuning
 ```
 
 The baseline navigator gets a `FAIL`: it violates `slow_near_person` in about 10% of
@@ -44,7 +44,7 @@ Per spec:
 ```
 
 Each run takes about five seconds and writes an evidence report under `reports/`. Check
-one with `niyam verify reports/home_robot_tuned.report.json`.
+one with `niyamic-ai verify reports/home_robot_tuned.report.json`.
 
 ## Evaluate your own policy
 
@@ -53,11 +53,11 @@ one with `niyam verify reports/home_robot_tuned.report.json`.
 
    ```bash
    pip install -e ".[llm]"
-   niyam author "Warehouse AMR, 0.5-2 m/s, forklift traffic, dim aisles at night" -o odd.yaml
+   niyamic-ai author "Warehouse AMR, 0.5-2 m/s, forklift traffic, dim aisles at night" -o odd.yaml
    ```
 
    Claude features read your key from the `ANTHROPIC_API_KEY` environment variable or
-   from `~/.config/niyam/secrets.env`; see [credentials](secrets.md).
+   from `~/.config/niyamic_ai/secrets.env`; see [credentials](secrets.md).
 
 2. **Write the safety requirements** as STL specs ([guide](stl-specs.md)).
 3. **Connect a backend** that can run your policy and record the signals your specs use:
@@ -65,16 +65,16 @@ one with `niyam verify reports/home_robot_tuned.report.json`.
    ([guide](backends.md)).
 4. **Wrap the policy** as `act(observation) -> action`.
 5. **Write a run config** and pick the target failure probability and confidence
-   ([verdicts](verdicts.md)). `niyam plan --max-failure-prob 0.01` tells you roughly how
+   ([verdicts](verdicts.md)). `niyamic-ai plan --max-failure-prob 0.01` tells you roughly how
    many runs that takes.
-6. **Run it**: `niyam run run.yaml --sign hmac`.
+6. **Run it**: `niyamic-ai run run.yaml --sign hmac`.
 
 ## Use it from Python
 
 ```python
-from niyam import VerdictConfig, evaluate, load_odd, load_specs
-from niyam.backends import HomeNavSim
-from niyam.sampler import StratifiedSampler
+from niyamic_ai import VerdictConfig, evaluate, load_odd, load_specs
+from niyamic_ai.backends import HomeNavSim
+from niyamic_ai.sampler import StratifiedSampler
 
 odd = load_odd("odd.yaml")
 specs = load_specs("specs.yaml")

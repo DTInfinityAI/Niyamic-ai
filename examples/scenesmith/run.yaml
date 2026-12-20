@@ -2,8 +2,8 @@
 #
 # Needs: a SceneSmith checkout with its environment installed (see README.md here), the
 # OPENAI_API_KEY secret for SceneSmith's agents, and ANTHROPIC_API_KEY for Claude prompts.
-# Keys are never written in this file: set them as environment variables or in the Niyam
-# secrets file. `niyam secrets status` shows what is set.
+# Keys are never written in this file: set them as environment variables or in the Niyamic-ai
+# secrets file. `niyamic-ai secrets status` shows what is set.
 name: scenesmith_pick_place
 odd: odd.yaml
 specs: specs.yaml
@@ -13,7 +13,7 @@ backend:
   options:
     task: Find the target object and place it on the main table or desk in the room.
     scenesmith_dir: ~/scenesmith        # or set $SCENESMITH_DIR and remove this line
-    cache_dir: .niyam/scenesmith        # generated scenes are cached here and reused
+    cache_dir: .niyamic-ai/scenesmith        # generated scenes are cached here and reused
     prompt:
       writer: claude                    # uses your ANTHROPIC_API_KEY
       effort: medium
@@ -29,5 +29,5 @@ verdict:
   confidence: 0.9
   fail_on: [critical]
 credentials:
-  fingerprint: hmac                     # needs NIYAM_FINGERPRINT_KEY; or sha256 / none
+  fingerprint: hmac                     # needs NIYAMIC_AI_FINGERPRINT_KEY; or sha256 / none
 output: reports/scenesmith_pick_place.report.json

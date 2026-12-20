@@ -12,7 +12,7 @@ guide turns your approval history into a fine-tuned, calibrated, version-pinned 
 
 Approvals feed the log, the log and the current tree produce per-level data, a candidate
 checkpoint is trained and evaluated against the current one, and only a promoted checkpoint
-reaches `niyam author`. Its resolutions are approved by humans in turn, which grows the log.
+reaches `niyamic-ai author`. Its resolutions are approved by humans in turn, which grows the log.
 
 ## Is it worth it?
 
@@ -39,14 +39,14 @@ distillation, with your approval flow as the teacher.
   correct answer at its parent was "none". The log keeps a snapshot of the options shown
   then, so that example stays correct after the entry joins the tree. From then on, the
   entry's own path is a positive example too.
-- **Paraphrases are synthetic.** `niyam ontology paraphrase` has Claude write variants of
+- **Paraphrases are synthetic.** `niyamic-ai ontology paraphrase` has Claude write variants of
   approved phrases ("poor vis", "silty", "milky water"). They are tagged
   `source: synthetic`, used for training only, and never trained on when their source
   phrase is held out. Evaluation uses only real, human-approved phrases.
 - **Splits are stable.** A record's side (train or held-out) is a hash of its id, so it
   never moves as the log grows.
 - **The question format is shared.** The walker and the dataset build questions with the
-  same code (`niyam.odd.levels`), so what Laya is trained on is exactly what it is asked.
+  same code (`niyamic_ai.odd.levels`), so what Laya is trained on is exactly what it is asked.
   Training rows shuffle option order, `none` included, so the model learns content rather
   than position.
 
@@ -59,7 +59,7 @@ distillation, with your approval flow as the teacher.
   - a CUDA GPU, or
   - Kaggle's free 2xT4 (Laya's notebook).
 - Network access to Hugging Face, once, for the base checkpoint.
-- A Claude API key only for `niyam ontology paraphrase`, which is optional.
+- A Claude API key only for `niyamic-ai ontology paraphrase`, which is optional.
 
 ## Step by step
 
@@ -68,9 +68,9 @@ distillation, with your approval flow as the teacher.
 Each time a human approves a drafted ODD, log it:
 
 ```console
-$ niyam ontology add odd.yaml --ontology subsea.yaml    # logs, and adds approved new entries
-$ niyam ontology log odd.yaml --ontology subsea.yaml    # logs only
-Logged 6 new approvals to .niyam/ontology/approvals.jsonl (0 already logged)
+$ niyamic-ai ontology add odd.yaml --ontology subsea.yaml    # logs, and adds approved new entries
+$ niyamic-ai ontology log odd.yaml --ontology subsea.yaml    # logs only
+Logged 6 new approvals to .niyamic-ai/ontology/approvals.jsonl (0 already logged)
 ```
 
 Logging is idempotent, so re-running it on the same ODD adds nothing. Keep the log under
@@ -79,14 +79,14 @@ version control or back it up. It is the asset everything else is rebuilt from.
 ### 2. Optionally, add paraphrases
 
 ```console
-$ niyam ontology paraphrase -n 3          # needs pip install -e ".[llm]" and ANTHROPIC_API_KEY
-Added 412 synthetic paraphrases to .niyam/ontology/approvals.jsonl
+$ niyamic-ai ontology paraphrase -n 3          # needs pip install -e ".[llm]" and ANTHROPIC_API_KEY
+Added 412 synthetic paraphrases to .niyamic-ai/ontology/approvals.jsonl
 ```
 
 ### 3. Export the dataset
 
 ```console
-$ niyam laya dataset --ontology subsea.yaml -o laya_data --holdout 0.2
+$ niyamic-ai laya dataset --ontology subsea.yaml -o laya_data --holdout 0.2
 Wrote laya_data: 1840 training rows, 402 held-out rows from 310 human and 412 synthetic
 approvals (subsea@0.3.0).
 ```
@@ -110,7 +110,7 @@ repository) and point `--model-dir` at that folder.
 ### 5. Tokenize the training rows
 
 ```console
-$ niyam laya items laya_data/train.jsonl --model-dir laya_base -o laya_data/train_items.pt
+$ niyamic-ai laya items laya_data/train.jsonl --model-dir laya_base -o laya_data/train_items.pt
 Wrote 1840 training items to laya_data/train_items.pt (0 skipped).
 ```
 
@@ -118,7 +118,7 @@ This writes the item format Laya's fine-tuning scripts train on: token ids, opti
 positions, per-option targets and the gold label. It uses `laya.common.build_sequence` with
 the scripts' budgets (`max_len` 1024, `head_max_len` 256). A row is skipped if the
 question's options didn't fit the head budget. If that happens, the node has too many
-children or glosses that are too long: run `niyam ontology validate`.
+children or glosses that are too long: run `niyamic-ai ontology validate`.
 
 ### 6. Train with Laya's script
 
@@ -130,11 +130,11 @@ $ curl -LO https://raw.githubusercontent.com/NandhaKishorM/laya/main/notebooks/l
 $ python laya_finetune_typed_decisions_mps.py \
     --model-dir laya_base \
     --items laya_data/train_items.pt \
-    --output-dir laya_niyam \
+    --output-dir laya_niyamic_ai \
     --epochs 4 --micro-batch 1 --grad-accum 32
 ```
 
-- The script trains on the items file as is, because `niyam laya items` writes it without
+- The script trains on the items file as is, because `niyamic-ai laya items` writes it without
   the script's `.meta.json` cache sidecar. Don't pass `--force-preprocess`: that rebuilds
   the items from Laya's own benchmark dataset instead of yours.
 - Training combines Laya's RLCD objective (proper-scoring-rule rewards with a GRPO-style
@@ -154,13 +154,13 @@ This is an estimate, not a measurement.
 ### 7. Evaluate, and promote only if it's better
 
 ```console
-$ niyam laya eval laya_data/heldout.jsonl --checkpoint ./laya_niyam --baseline english -o laya_niyam.eval.json
-./laya_niyam: accuracy 0.912, ECE 0.031, Brier 0.071 (n=402)
+$ niyamic-ai laya eval laya_data/heldout.jsonl --checkpoint ./laya_niyamic_ai --baseline english -o laya_niyamic_ai.eval.json
+./laya_niyamic_ai: accuracy 0.912, ECE 0.031, Brier 0.071 (n=402)
   level 1: accuracy 0.97, ECE 0.02 (n=124)
   level 2: accuracy 0.93, ECE 0.03 (n=124)
   ...
 english: accuracy 0.41, ECE 0.22, Brier 0.48 (n=402)
-PROMOTE ./laya_niyam vs english:
+PROMOTE ./laya_niyamic_ai vs english:
   accuracy 0.410 -> 0.912
   ECE 0.220 -> 0.031
 ```
@@ -194,9 +194,9 @@ tools can read it.
 ### 8. Switch the resolver on
 
 ```console
-$ niyam author "ROV inspection: murky water near the jacket legs, strong current" \
+$ niyamic-ai author "ROV inspection: murky water near the jacket legs, strong current" \
     --ontology subsea.yaml --resolver laya-tree \
-    --resolver-option checkpoint=./laya_niyam -o odd.draft.yaml
+    --resolver-option checkpoint=./laya_niyamic_ai -o odd.draft.yaml
 ```
 
 Every resolved parameter records the walk (`resolution.path`), the model and the ontology
@@ -219,7 +219,7 @@ Walker options:
 Retrain every few hundred new approvals, not on every commit:
 
 ```console
-$ niyam laya due --manifest laya_data/manifest.json --every 300 && ./retrain.sh
+$ niyamic-ai laya due --manifest laya_data/manifest.json --every 300 && ./retrain.sh
 362 human approvals, 310 in the last dataset, 52 new: retraining is not due (every 300).
 ```
 
@@ -228,9 +228,9 @@ new checkpoint only when step 7 says `PROMOTE`.
 
 ## Keeping the tree trainable
 
-- Run `niyam ontology validate` in CI. Every node needs 15 children or fewer, so that `none`
+- Run `niyamic-ai ontology validate` in CI. Every node needs 15 children or fewer, so that `none`
   fits in Laya's option budget.
-- When a node outgrows the limit, `niyam ontology regroup ONTOLOGY -o OUT` has Claude
+- When a node outgrows the limit, `niyamic-ai ontology regroup ONTOLOGY -o OUT` has Claude
   propose intermediate groups, which are written as `status: draft`. Have a human approve
   them, then re-export. The log stores phrase → leaf, so nothing is lost.
 - Give groups short, distinct definitions. Options are shown as `id: label: ~10 words`.
@@ -239,7 +239,7 @@ new checkpoint only when step 7 says `PROMOTE`.
 
 ## What has been verified
 
-Niyam's tests cover the following with stand-ins for Laya, the tokenizer and the training
+Niyamic-ai's tests cover the following with stand-ins for Laya, the tokenizer and the training
 scripts:
 - dataset generation;
 - splits;
@@ -247,5 +247,5 @@ scripts:
 - the walker's beam search;
 - evaluation and the promotion gate.
 
-Niyam's CI does not download Laya's weights or run training. Check one real round
+Niyamic-ai's CI does not download Laya's weights or run training. Check one real round
 (steps 3 to 7) on your own data before relying on it.

@@ -4,7 +4,7 @@ import json
 import pytest
 import yaml
 
-from niyam.odd import (
+from niyamic_ai.odd import (
     Constraint,
     ConstraintError,
     ODDValidationError,

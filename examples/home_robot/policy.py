@@ -2,7 +2,7 @@
 """The policy under test: a reactive navigation controller for the home robot.
 
 Swap this file for a wrapper around your own policy (a neural network, a planner stack,
-...). Niyam only needs ``act(observation) -> action`` and, optionally, ``reset(seed)``.
+...). Niyamic-ai only needs ``act(observation) -> action`` and, optionally, ``reset(seed)``.
 """
 from __future__ import annotations
 

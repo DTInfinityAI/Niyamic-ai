@@ -1,7 +1,7 @@
 flowchart TD
     subgraph define ["Define the operating domain"]
         direction LR
-        desc["Plain-language description"] -->|"niyam author"| odd["ODD spec<br/>odd/, spec/"]
+        desc["Plain-language description"] -->|"niyamic-ai author"| odd["ODD spec<br/>odd/, spec/"]
         onto[("Parameter ontology<br/>tree")] -.->|"names, units, bounds"| odd
     end
     subgraph test ["Test the policy"]

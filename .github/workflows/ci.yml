@@ -27,27 +27,27 @@ jobs:
       - name: Lint
         run: ruff check .
       - name: Scan for committed credentials
-        run: niyam secrets scan .
+        run: niyamic-ai secrets scan .
       - name: Branding (no previous owner names)
         run: bash scripts/check_branding.sh
       - name: Ontology structure (at most 15 children per node)
-        run: niyam ontology validate core battery
+        run: niyamic-ai ontology validate core battery
       - name: Rendered ontology skills are up to date
         run: |
-          niyam ontology render core -o skills/ontology-core --check
-          niyam ontology render battery -o skills/ontology-battery --check
+          niyamic-ai ontology render core -o skills/ontology-core --check
+          niyamic-ai ontology render battery -o skills/ontology-battery --check
       - name: Test
         run: pytest
       - name: Example evaluation
         working-directory: examples/home_robot
-        run: niyam run run_tuned.yaml --runs 300 -q || test $? -eq 3
+        run: niyamic-ai run run_tuned.yaml --runs 300 -q || test $? -eq 3
       - name: Battery example on the fake MATLAB MCP server
         working-directory: examples/battery_bms
         env:
-          NIYAM_MATLAB_MCP: python ../../tests/fakes/matlab_mcp_server.py
+          NIYAMIC_AI_MATLAB_MCP: python ../../tests/fakes/matlab_mcp_server.py
         run: |
-          niyam test run.yaml --runs 60 --expect FAIL
-          niyam test run_tuned.yaml --runs 300 --junit reports/junit.xml
+          niyamic-ai test run.yaml --runs 60 --expect FAIL
+          niyamic-ai test run_tuned.yaml --runs 300 --junit reports/junit.xml
 
   matlab-templates:
     # The generated MATLAB code, parsed and run in GNU Octave: the ECM model must match the

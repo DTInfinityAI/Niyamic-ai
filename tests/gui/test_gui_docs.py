@@ -13,10 +13,10 @@ pytest.importorskip("pypdf")
 
 from starlette.testclient import TestClient  # noqa: E402
 
-from niyam.gui.app import create_app  # noqa: E402
-from niyam.gui.docs import DocsError, clean_path  # noqa: E402
-from niyam.mcp.service import NiyamService  # noqa: E402
-from niyam.mcp.workspace import Workspace  # noqa: E402
+from niyamic_ai.gui.app import create_app  # noqa: E402
+from niyamic_ai.gui.docs import DocsError, clean_path  # noqa: E402
+from niyamic_ai.mcp.service import NiyamicAiService  # noqa: E402
+from niyamic_ai.mcp.workspace import Workspace  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fakes"))
 from pdfs import write_corpus  # noqa: E402
@@ -26,10 +26,10 @@ TOKEN = "gui-token-for-tests-0123456789abcdef0123"
 
 @pytest.fixture
 def service(tmp_path, monkeypatch):
-    monkeypatch.setenv("NIYAM_SECRETS_FILE", str(tmp_path / "none.env"))
+    monkeypatch.setenv("NIYAMIC_AI_SECRETS_FILE", str(tmp_path / "none.env"))
     root = tmp_path / "ws"
     root.mkdir()
-    svc = NiyamService(Workspace(root))
+    svc = NiyamicAiService(Workspace(root))
     yield svc
     svc.close()
 

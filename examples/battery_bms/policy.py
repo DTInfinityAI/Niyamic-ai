@@ -2,7 +2,7 @@
 """The policy under test: settings of a CC-CV charge controller that runs inside the model.
 
 The controller itself is the generated MATLAB code (``charge_controller`` in
-``niyam_ecm_simulate.m``). It runs on the BMS's measurements, not the true cell state:
+``niyamic_ai_ecm_simulate.m``). It runs on the BMS's measurements, not the true cell state:
 
 - constant current at ``cc_c_rate`` x capacity until the estimated SOC reaches ``soc_stop``;
 - a constant-voltage loop towards ``cv_voltage`` with integral gain ``cv_gain``;

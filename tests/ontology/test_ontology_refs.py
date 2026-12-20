@@ -5,12 +5,12 @@ from pathlib import Path
 import pytest
 import yaml
 
-from niyam.cli import main
-from niyam.odd import check_odd, load_odd
-from niyam.odd.levels import level_options
-from niyam.odd.ontology import Ontology, OntologyError, load_ontology
-from niyam.odd.shortlist import Shortlister
-from niyam.odd.skill import write_skill
+from niyamic_ai.cli import main
+from niyamic_ai.odd import check_odd, load_odd
+from niyamic_ai.odd.levels import level_options
+from niyamic_ai.odd.ontology import Ontology, OntologyError, load_ontology
+from niyamic_ai.odd.shortlist import Shortlister
+from niyamic_ai.odd.skill import write_skill
 
 ROOT = Path(__file__).resolve().parents[2]
 

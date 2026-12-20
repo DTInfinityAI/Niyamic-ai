@@ -1,11 +1,11 @@
-Niyam
-Copyright 2026 DTInfinityAI and the Niyam contributors
+Niyamic-ai
+Copyright 2026 DTInfinityAI and the Niyamic-ai contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Third-party components
 ----------------------
-Niyam does not include third-party source code in this repository. It depends on the
+Niyamic-ai does not include third-party source code in this repository. It depends on the
 following open-source packages, which are installed separately and remain under their own
 licenses (as declared by each project):
 

@@ -5,7 +5,7 @@ import shutil
 import pytest
 from conftest import EXAMPLES
 
-from niyam.cli import main
+from niyamic_ai.cli import main
 
 
 def test_validate(capsys, tmp_path):
@@ -30,7 +30,7 @@ def test_sample(capsys):
 
 def test_schema(capsys):
     assert main(["schema", "odd"]) == 0
-    assert json.loads(capsys.readouterr().out)["title"] == "Niyam ODD"
+    assert json.loads(capsys.readouterr().out)["title"] == "Niyamic-ai ODD"
 
 
 @pytest.fixture
@@ -45,12 +45,12 @@ def example(tmp_path):
     [("home_robot/run.yaml", "300", 1), ("home_robot/run_tuned.yaml", "300", 3)],
 )
 def test_run_example(example, capsys, monkeypatch, config, runs, expected):
-    monkeypatch.setenv("NIYAM_SIGNING_KEY", "k")
+    monkeypatch.setenv("NIYAMIC_AI_SIGNING_KEY", "k")
     report = example / "out.report.json"
     code = main(["run", str(example / config), "--runs", runs, "-o", str(report),
                  "--sign", "hmac", "-q"])
     assert code == expected
-    assert main(["verify", str(report), "--key-env", "NIYAM_SIGNING_KEY"]) == 0
+    assert main(["verify", str(report), "--key-env", "NIYAMIC_AI_SIGNING_KEY"]) == 0
     assert "signature OK (hmac-sha256)" in capsys.readouterr().out
     data = json.loads(report.read_text())
     data["runs"][0]["failed"] = not data["runs"][0]["failed"]

@@ -17,8 +17,8 @@ Asking another AI to "judge" whether an AI agent followed rules like these is un
 Judges miscount turns, give different answers on a re-run, and can't say "not yet" in the
 middle of a live call.
 
-So I've open-sourced **Niyam** (Apache-2.0). It checks agents against rules written in
-signal temporal logic, a formal language from safety engineering. Niyam checks every turn
+So I've open-sourced **Niyamic-ai** (Apache-2.0). It checks agents against rules written in
+signal temporal logic, a formal language from safety engineering. Niyamic-ai checks every turn
 in a fraction of a millisecond, stops a non-compliant reply before the customer hears it,
 and keeps a tamper-evident record that an auditor can replay.
 

@@ -1,7 +1,7 @@
 # Safety specs (STL)
 
 Every rollout is scored against a set of **Signal Temporal Logic** (STL) requirements.
-Niyam evaluates them with [RTAMT](https://github.com/nickovic/rtamt) and records each spec's
+Niyamic-ai evaluates them with [RTAMT](https://github.com/nickovic/rtamt) and records each spec's
 **robustness**: a signed margin. Positive robustness means the trace satisfied the spec
 with that much room to spare; negative means it violated it by that much. A spec is
 violated when its robustness is negative (or not a number).
@@ -40,8 +40,8 @@ specs:
 | `description` | | Plain-language statement of the requirement. |
 | `monitor` | | Past-time formula for the [runtime monitor](runtime-monitors.md). |
 
-The schema is [`niyam/spec/stl_specs.schema.json`](../niyam/spec/stl_specs.schema.json).
-`niyam validate specs.yaml` checks the file and parses every formula.
+The schema is [`niyamic_ai/spec/stl_specs.schema.json`](../niyamic_ai/spec/stl_specs.schema.json).
+`niyamic-ai validate specs.yaml` checks the file and parses every formula.
 
 ## Writing formulas
 
@@ -71,5 +71,5 @@ Tips:
 ## Traces
 
 Backends return traces as `{"time": [...], "<signal>": [...], ...}` with uniformly spaced
-`time` in seconds and one equal-length list per signal. Niyam checks traces before scoring
-(`niyam.backends.validate_trace`) and records a SHA-256 of each one in the report.
+`time` in seconds and one equal-length list per signal. Niyamic-ai checks traces before scoring
+(`niyamic_ai.backends.validate_trace`) and records a SHA-256 of each one in the report.

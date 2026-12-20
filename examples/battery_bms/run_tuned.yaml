@@ -1,5 +1,5 @@
 # The tuned charge controller on the generated MATLAB cell model. Expected verdict: PASS.
-# Needs the MATLAB MCP server: set NIYAM_MATLAB_MCP to its command line (see README.md).
+# Needs the MATLAB MCP server: set NIYAMIC_AI_MATLAB_MCP to its command line (see README.md).
 name: battery_bms_tuned
 policy_name: bms-charge-controller
 policy_version: 1.1.0

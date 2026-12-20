@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Render docs/images/niyam-demo.gif from the real `niyam demo` run.
+"""Render docs/images/niyamic-ai-demo.gif from the real `niyamic-ai demo` run.
 
-The frames come from niyam.demo.DEMO_CALL checked by the BFSI rule pack with the
-offline keyword provider, so the GIF shows exactly what `niyam demo` prints.
+The frames come from niyamic_ai.demo.DEMO_CALL checked by the BFSI rule pack with the
+offline keyword provider, so the GIF shows exactly what `niyamic-ai demo` prints.
 Needs Playwright with Chromium and Pillow:  python scripts/render_demo_gif.py
 """
 from __future__ import annotations
@@ -15,18 +15,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "images" / "niyam-demo.gif"
+OUT = ROOT / "docs" / "images" / "niyamic-ai-demo.gif"
 WIDTH, HEIGHT = 980, 660
 
 
 def lines() -> list[tuple[str, str]]:
     """(css class, text) per output line, from a real run."""
-    from niyam.demo import DEMO_CALL
-    from niyam.guard import Guard
-    from niyam.packs import pack_path
+    from niyamic_ai.demo import DEMO_CALL
+    from niyamic_ai.guard import Guard
+    from niyamic_ai.packs import pack_path
 
     guard = Guard.from_pack(pack_path("bfsi"), conversation_id="demo")
-    out = [("dim", "$ niyam demo"), ("head", f"Niyam - {len(guard.pack.rules)} rules, "
+    out = [("dim", "$ niyamic-ai demo"), ("head", f"Niyamic-ai - {len(guard.pack.rules)} rules, "
                                      "offline keyword signals, no API keys")]
     for i, (who, full) in enumerate(DEMO_CALL):
         speaker = "AGENT" if who == "agent" else "CUST "

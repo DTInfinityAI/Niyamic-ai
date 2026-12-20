@@ -20,32 +20,32 @@ Evaluate a household pick-and-place policy on scenes that
    cd ~/scenesmith && uv sync
    ```
 
-2. **Keys**, set as environment variables or in `~/.config/niyam/secrets.env` (`chmod 600`).
-   Never put them in `run.yaml`; Niyam rejects configs that contain keys.
+2. **Keys**, set as environment variables or in `~/.config/niyamic_ai/secrets.env` (`chmod 600`).
+   Never put them in `run.yaml`; Niyamic-ai rejects configs that contain keys.
 
    | Secret | Why |
    | --- | --- |
    | `OPENAI_API_KEY` | SceneSmith's generation and validation agents |
-   | `ANTHROPIC_API_KEY` | Claude writes the scene prompts (`pip install "niyam[llm]"`) |
-   | `NIYAM_FINGERPRINT_KEY` | Keyed fingerprints in the report (`credentials.fingerprint: hmac`) |
+   | `ANTHROPIC_API_KEY` | Claude writes the scene prompts (`pip install "niyamic-ai[llm]"`) |
+   | `NIYAMIC_AI_FINGERPRINT_KEY` | Keyed fingerprints in the report (`credentials.fingerprint: hmac`) |
 
    ```bash
-   niyam secrets status
+   niyamic-ai secrets status
    ```
 
 ## Run
 
 ```bash
-niyam validate odd.yaml specs.yaml
-niyam run run.yaml
+niyamic-ai validate odd.yaml specs.yaml
+niyamic-ai run run.yaml
 ```
 
 With `DoNothingPolicy` every task fails, which checks the pipeline end to end. Then
 replace `policy:DoNothingPolicy` with your robot policy (see `policy.py`).
 
-Generated scenes are cached in `.niyam/scenesmith/scenes/`, so rerunning the same
+Generated scenes are cached in `.niyamic-ai/scenesmith/scenes/`, so rerunning the same
 scenarios (same seed) reuses them. Each run's final scene, generation log and validation
-log are under `.niyam/scenesmith/runs/` and `scenes/`. Logs are redacted before they are
+log are under `.niyamic-ai/scenesmith/runs/` and `scenes/`. Logs are redacted before they are
 written.
 
 The report records, for every run, the scene prompt, SceneSmith's per-requirement scores

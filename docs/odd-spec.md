@@ -1,19 +1,19 @@
 # ODD specification (v0.5.0)
 
 An **Operational Design Domain** (ODD) describes the conditions a robot policy is expected
-to operate in. Niyam samples test scenarios from it, measures how much of it a test
+to operate in. Niyamic-ai samples test scenarios from it, measures how much of it a test
 campaign covered, and states every verdict relative to it: a `PASS` means "safe enough
 *within this ODD*", nothing more.
 
 This document is the normative description of ODD documents. The machine-readable form is
-the JSON Schema in [`niyam/spec/odd.schema.json`](../niyam/spec/odd.schema.json)
-(`$id: urn:niyam:spec:odd:0.5.0`); print it with `niyam schema odd`.
+the JSON Schema in [`niyamic_ai/spec/odd.schema.json`](../niyamic_ai/spec/odd.schema.json)
+(`$id: urn:niyamic-ai:spec:odd:0.5.0`); print it with `niyamic-ai schema odd`.
 
 ## Where an ODD fits
 
 <p align="center"><img src="diagrams/odd-lifecycle.png" alt="Where an ODD fits: authored, validated, sampled, run, covered, and the verdict stated within the ODD" width="784"></p>
 
-An ODD is written by hand, drafted with `niyam author`, or derived from logs. It is validated
+An ODD is written by hand, drafted with `niyamic-ai author`, or derived from logs. It is validated
 (strictly, drafted parameters need a human's approval), then every scenario is drawn from
 it, coverage is measured against it, and the verdict is stated relative to it. Reports
 embed the ODD and its digest.
@@ -117,7 +117,7 @@ Samplers draw scenarios from the nominal distribution *conditioned on* the const
 
 ## Provenance and LLM authoring
 
-`niyam author "..."` drafts an ODD with Claude, resolving what the description mentions
+`niyamic-ai author "..."` drafts an ODD with Claude, resolving what the description mentions
 against a parameter ontology first (see [ontology and resolvers](ontology.md)):
 
 - A parameter taken from the ontology has `source: ontology`. Its `confidence` is the
@@ -134,13 +134,13 @@ against a parameter ontology first (see [ontology and resolvers](ontology.md)):
   none. A new entry's `ontology_parent` is the group it is proposed under.
 
 Every drafted parameter starts with `approved: false`. Unapproved `llm` and `ontology`
-parameters are warnings in normal validation and errors with `niyam validate --strict`, so a
+parameters are warnings in normal validation and errors with `niyamic-ai validate --strict`, so a
 human has to review each one and set `approved: true` before strict pipelines accept the
 ODD.
 
 ## Validation
 
-`niyam validate odd.yaml` (or `niyam.odd.check_odd`) runs two passes:
+`niyamic-ai validate odd.yaml` (or `niyamic_ai.odd.check_odd`) runs two passes:
 
 1. **Schema:** structure, required fields, enums, unknown fields.
 2. **Semantics:** unique names; numeric types have a valid `range`; categorical values are

@@ -5,20 +5,20 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from niyam.cli import main
-from niyam.finetune.dataset import export_dataset, in_holdout, level_examples
-from niyam.finetune.evaluate import compare_reports, ece, evaluate_rows
-from niyam.finetune.items import build_items
-from niyam.odd import ODD, save_odd
-from niyam.odd.approvals import (
+from niyamic_ai.cli import main
+from niyamic_ai.finetune.dataset import export_dataset, in_holdout, level_examples
+from niyamic_ai.finetune.evaluate import compare_reports, ece, evaluate_rows
+from niyamic_ai.finetune.items import build_items
+from niyamic_ai.odd import ODD, save_odd
+from niyamic_ai.odd.approvals import (
     Approval,
     append_approvals,
     approvals_from_odd,
     paraphrase,
     read_approvals,
 )
-from niyam.odd.levels import NONE_GLOSS, gloss, level_options, level_question, phrase_state
-from niyam.odd.ontology import (
+from niyamic_ai.odd.levels import NONE_GLOSS, gloss, level_options, level_question, phrase_state
+from niyamic_ai.odd.ontology import (
     Ontology,
     OntologyEntry,
     OntologyError,
@@ -26,8 +26,8 @@ from niyam.odd.ontology import (
     load_ontology,
     save_ontology,
 )
-from niyam.odd.resolve import Candidate, LayaTreeResolver
-from niyam.odd.skill import render_skill, skill_prompt, write_skill
+from niyamic_ai.odd.resolve import Candidate, LayaTreeResolver
+from niyamic_ai.odd.skill import render_skill, skill_prompt, write_skill
 
 
 def leaf(id, parent, **kw):
@@ -120,7 +120,7 @@ def test_render_skill(tmp_path):
     files = render_skill(onto)
     assert set(files) == {"SKILL.md", "references/environment.md", "references/task.md"}
     skill = files["SKILL.md"]
-    assert skill.startswith("---\nname: niyam-ontology-t\n")
+    assert skill.startswith("---\nname: niyamic-ai-ontology-t\n")
     assert "Do not edit" in skill and "| `environment` |" in skill
     assert '"murky water" is `turbidity` (environment → water → water_optical → turbidity)' \
         in skill
@@ -525,16 +525,16 @@ def test_cli_eval_gate(tmp_path, monkeypatch, capsys):
             choice = g if self.good else "none"
             return {"answers": {"entry": {"choice": choice, "probabilities": {choice: 0.9}}}}
 
-    monkeypatch.setattr("niyam.odd.resolve.laya_predictor",
-                        lambda spec, **kw: Runner(spec == "./laya_niyam"))
+    monkeypatch.setattr("niyamic_ai.odd.resolve.laya_predictor",
+                        lambda spec, **kw: Runner(spec == "./laya_niyamic_ai"))
     report = tmp_path / "base.json"
     assert main(["laya", "eval", str(held), "--checkpoint", "english",
                  "-o", str(report)]) == 0
-    assert main(["laya", "eval", str(held), "--checkpoint", "./laya_niyam",
+    assert main(["laya", "eval", str(held), "--checkpoint", "./laya_niyamic_ai",
                  "--baseline", str(report)]) == 0
-    assert "PROMOTE ./laya_niyam" in capsys.readouterr().out
+    assert "PROMOTE ./laya_niyamic_ai" in capsys.readouterr().out
     assert main(["laya", "eval", str(held), "--checkpoint", "english",
-                 "--baseline", "./laya_niyam"]) == 1
+                 "--baseline", "./laya_niyamic_ai"]) == 1
     assert "KEEP CURRENT" in capsys.readouterr().out
 
 
@@ -571,7 +571,7 @@ GOOD_GROUPS = {"rationale": "optical vs motion", "groups": [
 
 
 def test_regroup_proposal_applied_as_drafts():
-    from niyam.odd.regroup import apply_proposal, over_limit, propose_groups
+    from niyamic_ai.odd.regroup import apply_proposal, over_limit, propose_groups
 
     onto = crowded_tree()
     assert over_limit(onto) == ["water"]
@@ -599,7 +599,7 @@ def test_regroup_proposal_applied_as_drafts():
 
 
 def test_regroup_gives_up_and_rejects_non_groups():
-    from niyam.odd.regroup import propose_groups
+    from niyamic_ai.odd.regroup import propose_groups
 
     onto = crowded_tree()
     bad = {"rationale": "", "groups": []}
@@ -613,8 +613,8 @@ def test_cli_regroup(tmp_path, monkeypatch, capsys):
     path = tmp_path / "o.yaml"
     save_ontology(crowded_tree(), path)
     assert main(["ontology", "validate", str(path)]) == 1
-    assert "niyam ontology regroup" in capsys.readouterr().out
-    monkeypatch.setattr("niyam.llm.claude_client", lambda *a, **k: regroup_client(GOOD_GROUPS))
+    assert "niyamic-ai ontology regroup" in capsys.readouterr().out
+    monkeypatch.setattr("niyamic_ai.llm.claude_client", lambda *a, **k: regroup_client(GOOD_GROUPS))
     out = tmp_path / "regrouped.yaml"
     assert main(["ontology", "regroup", str(path), "-o", str(out)]) == 0
     text = capsys.readouterr().out

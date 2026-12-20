@@ -1,6 +1,6 @@
 # Evidence store and history
 
-Every `niyam run` produces a sealed evidence report. The evidence store adds two things
+Every `niyamic-ai run` produces a sealed evidence report. The evidence store adds two things
 on top, without changing what a report is:
 
 - **Traces, kept separately.** Every run's trace is saved as Parquet in a
@@ -12,10 +12,10 @@ on top, without changing what a report is:
 ```bash
 pip install -e ".[store]"                       # adds duckdb and pyarrow
 cd examples/home_robot
-niyam run run.yaml --store                      # home-navigator 1.0.0
-niyam run run_tuned.yaml --store                # 1.1.0
-niyam run run_v1_2.yaml --store                 # 1.2.0, a "faster" retune
-niyam history home-navigator --by-spec
+niyamic-ai run run.yaml --store                      # home-navigator 1.0.0
+niyamic-ai run run_tuned.yaml --store                # 1.1.0
+niyamic-ai run run_v1_2.yaml --store                 # 1.2.0, a "faster" retune
+niyamic-ai history home-navigator --by-spec
 ```
 
 ```text
@@ -42,11 +42,11 @@ rebuilt from them.
 
 | Principle | How |
 | --- | --- |
-| Reports are the source of truth | The index holds only rows derived from reports. `niyam index --rebuild` regenerates it from them, so the index can never weaken the audit trail. |
+| Reports are the source of truth | The index holds only rows derived from reports. `niyamic-ai index --rebuild` regenerates it from them, so the index can never weaken the audit trail. |
 | Heavy data stays out of reports | Traces live in the store; reports keep each trace's hash (`runs[].trace_sha256`), as they always have. |
 | Content-addressed | A trace's address is the canonical SHA-256 of its values. Identical traces are stored once, and every file can be checked against its name. |
-| Versioned schema | The index schema is `niyam/spec/index_v<N>.sql`. An index built with another version is refused until rebuilt. |
-| One interface | `niyam.store.Store` hides the implementation: `LocalStore` (files + DuckDB) now, other backends later. |
+| Versioned schema | The index schema is `niyamic_ai/spec/index_v<N>.sql`. An index built with another version is refused until rebuilt. |
+| One interface | `niyamic_ai.store.Store` hides the implementation: `LocalStore` (files + DuckDB) now, other backends later. |
 
 ## Traces
 
@@ -55,7 +55,7 @@ Float64 round-trips exactly, so reloading a trace and hashing it reproduces its 
 `get_trace` checks this on every read and rejects data that does not match. Files are
 written atomically.
 
-Traces are **batched**: many per Parquet file, in `.niyam/store/batches/<batch>.parquet`.
+Traces are **batched**: many per Parquet file, in `.niyamic-ai/store/batches/<batch>.parquet`.
 
 | Column | Type | Holds |
 | --- | --- | --- |
@@ -80,25 +80,25 @@ Query traces directly from DuckDB:
 ```sql
 -- Peak speed of one run
 SELECT list_max(values) AS peak_speed
-FROM read_parquet('.niyam/store/batches/*.parquet')
+FROM read_parquet('.niyamic-ai/store/batches/*.parquet')
 WHERE trace_sha256 = '<trace_sha256 from the report>' AND signal = 'speed';
 
 -- Closest approach to the person in every stored run
 SELECT trace_sha256, list_min(values) AS min_gap
-FROM read_parquet('.niyam/store/batches/*.parquet')
+FROM read_parquet('.niyamic-ai/store/batches/*.parquet')
 WHERE signal = 'dist_obstacle'
 ORDER BY min_gap LIMIT 10;
 ```
 
 ### Single-file traces and compaction
 
-Niyam 0.4 stored one trace per file, at `.niyam/store/<sha256>.parquet`. Those files stay
-readable, side by side with batches. `niyam store compact` packs them into batch files:
+Niyamic-ai 0.4 stored one trace per file, at `.niyamic-ai/store/<sha256>.parquet`. Those files stay
+readable, side by side with batches. `niyamic-ai store compact` packs them into batch files:
 each trace is verified before packing and read back from its batch before its single file
-is deleted. `niyam store stats` shows how many traces are in each form.
+is deleted. `niyamic-ai store stats` shows how many traces are in each form.
 
 ```console
-$ niyam store compact
+$ niyamic-ai store compact
 Packed 2962 single-file trace(s) into 3 batch file(s); 16.4 MB -> 7.5 MB
 ```
 
@@ -109,17 +109,17 @@ it.
 
 | Command | Does |
 | --- | --- |
-| `niyam run CONFIG --store [PATH]` | Saves every run's trace to the store (default `.niyam/store`) and indexes the report. Also settable as `store:` in the run config. |
-| `niyam index [PATHS...]` | Indexes report files, or directories searched for `*.report.json` (default: `.`). Re-indexing a report replaces its rows. |
-| `niyam index --rebuild` | Drops the index and rebuilds it from every report it knew about, plus any paths given. |
-| `niyam store stats` | Traces, batch files and size of the trace store. |
-| `niyam store compact` | Packs single-file traces (Niyam 0.4) into batch files. |
+| `niyamic-ai run CONFIG --store [PATH]` | Saves every run's trace to the store (default `.niyamic-ai/store`) and indexes the report. Also settable as `store:` in the run config. |
+| `niyamic-ai index [PATHS...]` | Indexes report files, or directories searched for `*.report.json` (default: `.`). Re-indexing a report replaces its rows. |
+| `niyamic-ai index --rebuild` | Drops the index and rebuilds it from every report it knew about, plus any paths given. |
+| `niyamic-ai store stats` | Traces, batch files and size of the trace store. |
+| `niyamic-ai store compact` | Packs single-file traces (Niyamic-ai 0.4) into batch files. |
 
 Before indexing, each report's digest is checked. A modified report is not indexed: it
 is listed as skipped, and recorded as invalid under the digest its contents actually hash
 to, so it can never displace the genuine report it was copied from. Reports in an unknown
 format are skipped, never misread. Signatures are recorded (`sources.signature_method`)
-but not verified by the index; use `niyam verify` with the key.
+but not verified by the index; use `niyamic-ai verify` with the key.
 
 ## Policy versions
 
@@ -130,7 +130,7 @@ policy_name: home-navigator
 policy_version: 1.1.0
 ```
 
-or per run, for example from CI: `niyam run run.yaml --store --policy-version "$GIT_SHA"`.
+or per run, for example from CI: `niyamic-ai run run.yaml --store --policy-version "$GIT_SHA"`.
 Without them, the name is the policy reference in the config (`policy:make_policy`) and
 the version is a short hash of the config's policy section, so different tunings of the
 same code count as different versions.
@@ -138,11 +138,11 @@ same code count as different versions.
 ## History and regressions
 
 ```bash
-niyam history                                   # list indexed policies
-niyam history home-navigator                    # verdicts across versions
-niyam history home-navigator --by-spec          # plus violation rate of every spec
-niyam history home-navigator --json
-niyam history home-navigator --fail-on-regression    # exit 1 on a regression (CI)
+niyamic-ai history                                   # list indexed policies
+niyamic-ai history home-navigator                    # verdicts across versions
+niyamic-ai history home-navigator --by-spec          # plus violation rate of every spec
+niyamic-ai history home-navigator --json
+niyamic-ai history home-navigator --fail-on-regression    # exit 1 on a regression (CI)
 ```
 
 Verdicts are only comparable when they come from the same test, so history groups
@@ -179,17 +179,17 @@ A star schema. Dimensions identify *what* was tested; facts record *what happene
 
 `dim_scenario` is shared: the same seeded scenario evaluated by two policy versions has
 one row, so paired comparisons across versions are a join away. Full DDL:
-[`niyam/spec/index_v1.sql`](../niyam/spec/index_v1.sql).
+[`niyamic_ai/spec/index_v1.sql`](../niyamic_ai/spec/index_v1.sql).
 
 ## Querying
 
 ```bash
-niyam query "SELECT p.version, v.status, round(v.p_fail, 4) AS p_fail
+niyamic-ai query "SELECT p.version, v.status, round(v.p_fail, 4) AS p_fail
              FROM fact_verdict v JOIN dim_policy p USING (policy_key)
              ORDER BY v.created_at"
 ```
 
-`niyam query` runs read-only SQL (`SELECT`, `WITH`, `DESCRIBE`, ...) and prints a table,
+`niyamic-ai query` runs read-only SQL (`SELECT`, `WITH`, `DESCRIBE`, ...) and prints a table,
 or JSON with `--json`. Some useful queries:
 
 ```sql
@@ -210,7 +210,7 @@ FROM fact_rollout r JOIN dim_scenario s USING (scenario_key)
 GROUP BY floor ORDER BY rate DESC;
 ```
 
-The database is a plain DuckDB file (`.niyam/store/index.duckdb`), so notebooks and BI
+The database is a plain DuckDB file (`.niyamic-ai/store/index.duckdb`), so notebooks and BI
 tools can open it directly.
 
 ## From Python
@@ -218,9 +218,9 @@ tools can open it directly.
 ```python
 import json
 
-from niyam.store import open_store
+from niyamic_ai.store import open_store
 
-with open_store(".niyam/store") as store:
+with open_store(".niyamic-ai/store") as store:
     store.index(["reports/"])
     for row in store.history("home-navigator"):
         print(row.version, row.status, row.p_fail, row.regression)
@@ -228,7 +228,7 @@ with open_store(".niyam/store") as store:
     trace = store.get_trace(report["runs"][0]["trace_sha256"])   # checked against its address
 ```
 
-Pass `trace_sink=store.put_trace` to `niyam.evaluate` to store traces from your own
+Pass `trace_sink=store.put_trace` to `niyamic_ai.evaluate` to store traces from your own
 code.
 
 ## Limits

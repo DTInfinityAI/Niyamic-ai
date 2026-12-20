@@ -1,15 +1,15 @@
 # Web GUI
 
-`niyam gui` serves a browser interface for engineers and reviewers. It lets you upload
+`niyamic-ai gui` serves a browser interface for engineers and reviewers. It lets you upload
 operating domains (ODDs), STL specs and evidence reports, run registered policies, and read
 reports.
 
 ```console
 $ pip install -e ".[gui]"
-$ niyam gui --root ./workspace          # http://127.0.0.1:8770/
+$ niyamic-ai gui --root ./workspace          # http://127.0.0.1:8770/
 ```
 
-<p align="center"><img src="images/gui-report.png" alt="Niyam GUI report view: verdict banner, failure-probability bounds, integrity, violation probability by spec, runs" width="760"></p>
+<p align="center"><img src="images/gui-report.png" alt="Niyamic-ai GUI report view: verdict banner, failure-probability bounds, integrity, violation probability by spec, runs" width="760"></p>
 
 ## What it does
 
@@ -23,7 +23,7 @@ $ niyam gui --root ./workspace          # http://127.0.0.1:8770/
 | **Jobs** | Queued, running and finished evaluations with progress. Click a finished job to open its report. |
 
 The workspace is the same as the [MCP server's](mcp-server.md) (`policies.yaml` and
-`.niyam/`). The GUI and AI agents can share one: an ODD an agent drafted can be approved and
+`.niyamic-ai/`). The GUI and AI agents can share one: an ODD an agent drafted can be approved and
 run here, and a report from either shows in both.
 
 ## Documents
@@ -45,7 +45,7 @@ specifications, datasheets and drawings.
   | Password protected | Needs a password to open; stored and downloadable, not previewed or indexed |
   | owner-locked | Has an owner password only, so it opens normally; indexed |
   | form fields | Has fillable AcroForm fields |
-  | contains JavaScript (not run) | Has script actions. Niyam never runs them, and the browser's PDF viewer gives them no access to the page |
+  | contains JavaScript (not run) | Has script actions. Niyamic-ai never runs them, and the browser's PDF viewer gives them no access to the page |
   | Damaged / unreadable | Corrupt or truncated; stored so you can download it, but not previewed |
 
   A file named `.pdf` that is not a PDF is refused. PDF 1.x and 2.0 files with any number of
@@ -58,8 +58,8 @@ specifications, datasheets and drawings.
   shows highlighted matches.
 - **Limits.** Up to 512 MB per file and 50 GB per library; 32 folder levels.
 
-Files live in `.niyam/docs/files/` in the workspace, with their folder structure. The index
-is `.niyam/docs/index.sqlite`. Back both up with the rest of `.niyam/`.
+Files live in `.niyamic-ai/docs/files/` in the workspace, with their folder structure. The index
+is `.niyamic-ai/docs/index.sqlite`. Back both up with the rest of `.niyamic-ai/`.
 
 How documents are kept safe:
 - **Paths are rebuilt from validated parts.** `..`, absolute paths, drive letters, hidden
@@ -75,21 +75,21 @@ How documents are kept safe:
 
 ## The same rules as everywhere else
 
-- **Verdicts come from reports.** The GUI displays the verdict Niyam computed. It never
+- **Verdicts come from reports.** The GUI displays the verdict Niyamic-ai computed. It never
   computes or edits one.
 - **Only registered policies run.** The policy list comes from `policies.yaml`, written by a
   human. Uploads cannot add code.
 - **Approval stays with a reviewer.** An ODD runs only after approval. A reviewer runs
-  `niyam approve ODD_ID` (needs `NIYAM_APPROVAL_KEY`) and pastes the printed token into the
+  `niyamic-ai approve ODD_ID` (needs `NIYAMIC_AI_APPROVAL_KEY`) and pastes the printed token into the
   ODD's page.
 - **Reports are evidence.** A tampered report (any change after it was sealed) is rejected on
-  upload. A signed report's signature is checked when `NIYAM_SIGNING_KEY` is set on the
+  upload. A signed report's signature is checked when `NIYAMIC_AI_SIGNING_KEY` is set on the
   server.
 
 ## Access and security
 
 - **Binding.** By default the GUI binds to `127.0.0.1` and needs no token. To serve it to
-  others, set the `NIYAM_GUI_TOKEN` secret (at least 32 characters). It then refuses to start
+  others, set the `NIYAMIC_AI_GUI_TOKEN` secret (at least 32 characters). It then refuses to start
   on a non-loopback address without one, and the browser asks for the token once per session.
   Serve it over HTTPS (a reverse proxy) and pass `--allowed-host` with the proxy's host name.
 - **Browser hardening.** The page loads only its own files. A strict Content-Security-Policy
@@ -106,7 +106,7 @@ How documents are kept safe:
 | --- | --- | --- |
 | `--root` | `.` | Workspace directory |
 | `--policies` | `ROOT/policies.yaml` | Policy allowlist |
-| `--host` | `127.0.0.1` | Bind address; anything else needs `NIYAM_GUI_TOKEN` |
+| `--host` | `127.0.0.1` | Bind address; anything else needs `NIYAMIC_AI_GUI_TOKEN` |
 | `--port` | 8770 | |
 | `--allowed-host` | | Extra Host header to accept (repeatable) |
 | `--max-concurrent` | 1 | Evaluation jobs at once |

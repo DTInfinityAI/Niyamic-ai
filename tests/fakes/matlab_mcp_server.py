@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """A stand-in for the MATLAB MCP server, for tests: same tool names and arguments, no MATLAB.
 
-``run_matlab_file`` understands exactly one script, Niyam's batch driver: it reads the
+``run_matlab_file`` understands exactly one script, Niyamic-ai's batch driver: it reads the
 ``request.json`` next to it and simulates each scenario with the Python reference model
-(:mod:`niyam.backends.matlab_mcp.ecm`), writing the same CSV traces and ``status.json``.
+(:mod:`niyamic_ai.backends.matlab_mcp.ecm`), writing the same CSV traces and ``status.json``.
 ``run_matlab_test_file`` runs equivalent checks on the reference model.
 
 For ``model: simscape_battery`` bundles the fake also runs the Python reference: there is no
-Simscape here. That exercises Niyam's plumbing for the Simscape model (bundle, names data,
+Simscape here. That exercises Niyamic-ai's plumbing for the Simscape model (bundle, names data,
 batches, model tests), not the Simscape plant itself, whose gates run only on real MATLAB.
 
 Fault injection for tests, through environment variables:
@@ -27,7 +27,7 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-from niyam.backends.matlab_mcp.ecm import simulate
+from niyamic_ai.backends.matlab_mcp.ecm import simulate
 
 server = MCPServer("fake-matlab-mcp-server")
 SIGNALS = ("time", "v_cell", "t_cell", "i_cell", "i_charge", "soc", "soc_est")
@@ -66,8 +66,8 @@ def run_matlab_file(script_path: str) -> str:
     """Run a MATLAB script."""
     _log("run_matlab_file", script_path=script_path)
     script = Path(script_path)
-    if script.name != "niyam_run_batch.m":
-        raise ToolError(f"the fake server only runs niyam_run_batch.m, not {script.name}")
+    if script.name != "niyamic_ai_run_batch.m":
+        raise ToolError(f"the fake server only runs niyamic_ai_run_batch.m, not {script.name}")
     req = json.loads((script.parent / "request.json").read_text("utf-8"))
     params = json.loads(Path(req["params_file"]).read_text("utf-8"))
     fail = {x for x in os.environ.get("FAKE_MATLAB_FAIL_IDS", "").split(",") if x}

@@ -8,17 +8,17 @@ import time
 import pytest
 import yaml
 
-from niyam.mcp.approval import approval_token, approve_document, check_token
-from niyam.mcp.jobs import JobRunner, JobStore
-from niyam.mcp.workspace import Workspace, WorkspaceError
-from niyam.secrets import SecretError
+from niyamic_ai.mcp.approval import approval_token, approve_document, check_token
+from niyamic_ai.mcp.jobs import JobRunner, JobStore
+from niyamic_ai.mcp.workspace import Workspace, WorkspaceError
+from niyamic_ai.secrets import SecretError
 
 KEY = "approval-key-for-tests-0123456789"
 
 
 @pytest.fixture
 def key(monkeypatch):
-    monkeypatch.setenv("NIYAM_APPROVAL_KEY", KEY)
+    monkeypatch.setenv("NIYAMIC_AI_APPROVAL_KEY", KEY)
 
 
 def test_token_round_trip(key, odd_doc):
@@ -33,9 +33,9 @@ def test_token_round_trip(key, odd_doc):
 
 
 def test_token_needs_secret(monkeypatch, odd_doc):
-    monkeypatch.delenv("NIYAM_APPROVAL_KEY", raising=False)
-    monkeypatch.setenv("NIYAM_SECRETS_FILE", "/nonexistent")
-    with pytest.raises(SecretError, match="NIYAM_APPROVAL_KEY"):
+    monkeypatch.delenv("NIYAMIC_AI_APPROVAL_KEY", raising=False)
+    monkeypatch.setenv("NIYAMIC_AI_SECRETS_FILE", "/nonexistent")
+    with pytest.raises(SecretError, match="NIYAMIC_AI_APPROVAL_KEY"):
         approval_token("0123456789abcdef", odd_doc)
 
 

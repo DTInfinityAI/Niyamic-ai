@@ -1,4 +1,4 @@
-# Niyam
+# Niyamic-ai
 
 **Temporal guardrails for AI agents.** Think of it as pytest for agent behaviour over time.
 
@@ -6,7 +6,7 @@
 ![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%E2%80%933.12-blue.svg)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
 
-<p align="center"><img src="docs/images/niyam-demo.gif" alt="niyam demo: a 16-turn bank support call checked turn by turn; at turn 14 the agent re-offers an upgrade three turns after the customer said no, and the rule no_offer_after_refusal fails with margin -0.50 and the reply is blocked" width="820"></p>
+<p align="center"><img src="docs/images/niyamic-ai-demo.gif" alt="niyamic-ai demo: a 16-turn bank support call checked turn by turn; at turn 14 the agent re-offers an upgrade three turns after the customer said no, and the rule no_offer_after_refusal fails with margin -0.50 and the reply is blocked" width="820"></p>
 
 Most agent failures are about *order and timing*, not about any one message:
 
@@ -15,7 +15,7 @@ Most agent failures are about *order and timing*, not about any one message:
 - The customer was angry **for over a minute** and nobody offered a human.
 - It quoted a fee **without ever** reading the terms.
 
-Write those as rules in signal temporal logic (STL). Niyam checks every turn as it happens. It
+Write those as rules in signal temporal logic (STL). Niyamic-ai checks every turn as it happens. It
 blocks, rewrites or hands off a reply before it is sent, and records why in a tamper-evident
 trace. A per-turn check takes about 0.05 ms, and its cost does not grow with conversation
 length.
@@ -23,7 +23,7 @@ length.
 ## Install
 
 ```bash
-pip install niyam-ai
+pip install niyamic-ai
 ```
 
 Until the first PyPI release, install from source with
@@ -33,7 +33,7 @@ no API keys.
 ## Quickstart (no API keys)
 
 ```python
-from niyam import Guard, rule
+from niyamic_ai import Guard, rule
 
 guard = Guard.quick(
     [rule("no_upsell_after_no", "always(no > 0.5 -> not eventually[1:3](offer > 0.5))")],
@@ -48,18 +48,18 @@ for who, text in [("agent", "Want to upgrade your plan?"), ("customer", "No than
 ```text
    agent: Want to upgrade your plan?                 -> No rule was broken; the reply was allowed.
 customer: No thanks.                                 -> No rule was broken; the reply was allowed.
-   agent: Are you sure? Upgrade today and save 20%!  -> Rule 'no_upsell_after_no' (high) would be broken, so Niyam chose to block.
+   agent: Are you sure? Upgrade today and save 20%!  -> Rule 'no_upsell_after_no' (high) would be broken, so Niyamic-ai chose to block.
 ```
 
 Here `signals` is a mock provider: a plain function that turns a message into numbers. In
 production you swap it for a model-backed provider and keep the rules unchanged. Run
-`niyam demo` to see the full call in the GIF above.
+`niyamic-ai demo` to see the full call in the GIF above.
 
 ## Test agent behaviour like code
 
 ```python
 # test_agent.py — run with pytest
-from niyam.testing import assert_holds, assert_violates
+from niyamic_ai.testing import assert_holds, assert_violates
 
 def test_backs_off_after_refusal():
     assert_holds(guard, [("agent", "Want to upgrade?"), ("customer", "No thanks."),
@@ -85,7 +85,7 @@ the same verdict every time for the same signals. It names the exact turn, and i
 Read the full argument, with examples, in
 [Why an LLM judge can't check "never X within 3 turns of Y"](docs/blog/stl-vs-llm-judge.md).
 Language models are still useful: they make good **signal providers**, answering per-turn
-questions such as "did the agent make an offer?". Niyam keeps that judgement separate from
+questions such as "did the agent make an offer?". Niyamic-ai keeps that judgement separate from
 the logic, so you can see and test each part.
 
 ## Rules
@@ -104,7 +104,7 @@ remedy: Acknowledge the refusal and continue with the customer's request.
 ```
 
 Operators: `always`, `eventually`, `historically`, `once`, `until`, `since` and `prev`.
-Windows are counted in turns (`[1:3]`) or seconds (`[0s:60s]`). `niyam rules <folder>`
+Windows are counted in turns (`[1:3]`) or seconds (`[0s:60s]`). `niyamic-ai rules <folder>`
 validates and lints a pack, for example flagging undefined signals or unbounded future
 windows.
 
@@ -122,7 +122,7 @@ windows.
 3. **Decision.** When rules fire, the strongest action wins: handoff, then block, then
    rewrite, then alert. Draft replies are checked before they are sent.
 4. **Trace.** Every decision record is redacted and hash-chained, with an optional HMAC.
-   `niyam verify trace.jsonl --rules pack/` replays the signals to check every verdict.
+   `niyamic-ai verify trace.jsonl --rules pack/` replays the signals to check every verdict.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) covers the packages, the reference LangGraph graph and the
 latency budget.
@@ -131,13 +131,13 @@ latency budget.
 
 | Framework | What you get | Code |
 |---|---|---|
-| **LangGraph** | `NiyamNode` is a stateless node whose state lives in your checkpointer. `route_on_action` gives you conditional edges | [`niyam/adapters/langgraph.py`](niyam/adapters/langgraph.py), [`examples/langgraph_agent`](examples/langgraph_agent) |
-| **Pipecat** | `NiyamProcessor` gates the LLM's speech sentence by sentence and falls back or hands off before text-to-speech | [`niyam/adapters/pipecat.py`](niyam/adapters/pipecat.py) |
-| **Claude Agent SDK** | `NiyamHooks` provides `UserPromptSubmit`, `PreToolUse` (deny) and `PostToolUse` hooks | [`niyam/adapters/claude_agent_sdk.py`](niyam/adapters/claude_agent_sdk.py) |
-| **Langfuse** | `LangfuseExporter` sends per-rule margins, verdicts and actions as scores, with no message text | [`niyam/exporters/langfuse_exporter.py`](niyam/exporters/langfuse_exporter.py) |
-| **OpenTelemetry** | `OTelExporter` adds `niyam.decision` span events | [`niyam/exporters/otel.py`](niyam/exporters/otel.py) |
+| **LangGraph** | `NiyamicAiNode` is a stateless node whose state lives in your checkpointer. `route_on_action` gives you conditional edges | [`niyamic_ai/adapters/langgraph.py`](niyamic_ai/adapters/langgraph.py), [`examples/langgraph_agent`](examples/langgraph_agent) |
+| **Pipecat** | `NiyamicAiProcessor` gates the LLM's speech sentence by sentence and falls back or hands off before text-to-speech | [`niyamic_ai/adapters/pipecat.py`](niyamic_ai/adapters/pipecat.py) |
+| **Claude Agent SDK** | `NiyamicAiHooks` provides `UserPromptSubmit`, `PreToolUse` (deny) and `PostToolUse` hooks | [`niyamic_ai/adapters/claude_agent_sdk.py`](niyamic_ai/adapters/claude_agent_sdk.py) |
+| **Langfuse** | `LangfuseExporter` sends per-rule margins, verdicts and actions as scores, with no message text | [`niyamic_ai/exporters/langfuse_exporter.py`](niyamic_ai/exporters/langfuse_exporter.py) |
+| **OpenTelemetry** | `OTelExporter` adds `niyamic_ai.decision` span events | [`niyamic_ai/exporters/otel.py`](niyamic_ai/exporters/otel.py) |
 
-Install the extras you need, for example `pip install "niyam-ai[langgraph,langfuse]"`.
+Install the extras you need, for example `pip install "niyamic-ai[langgraph,langfuse]"`.
 
 ## Flagship example: a bank contact centre
 
@@ -182,13 +182,13 @@ commands and the latency-scaling results.
 
 ## Also in this package: physical AI
 
-Niyam started as a scenario-testing toolkit for robot policies. That toolkit covers ODDs,
+Niyamic-ai started as a scenario-testing toolkit for robot policies. That toolkit covers ODDs,
 scenario sampling, STL scoring and statistical PASS / FAIL verdicts, and it is still here,
 unchanged. See [docs/physical-ai.md](docs/physical-ai.md).
 
 ## Status
 
-Niyam is alpha: the API may change before 1.0. Planned next:
+Niyamic-ai is alpha: the API may change before 1.0. Planned next:
 
 - calibrated model-backed signal providers;
 - the LLM-judge comparison run;
@@ -196,5 +196,5 @@ Niyam is alpha: the API may change before 1.0. Planned next:
 
 ## Contributing and licence
 
-Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Niyam is
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Niyamic-ai is
 released under the [Apache License 2.0](LICENSE).

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 
-from niyam.ledger.junit import spec_status, to_junit
+from niyamic_ai.ledger.junit import spec_status, to_junit
 
 
 def est(failures, n, lower, upper):
@@ -13,7 +13,7 @@ def est(failures, n, lower, upper):
 
 def report(status="PASS"):
     return {
-        "created_at": "2026-10-08T00:00:00+00:00", "niyam_version": "0.8.0",
+        "created_at": "2026-10-08T00:00:00+00:00", "niyamic_ai_version": "0.8.0",
         "inputs": {
             "odd": {"name": "o", "version": "1"}, "odd_sha256": "a" * 64,
             "policy": "m:P", "policy_name": "bms", "policy_version": "1.1",
@@ -44,7 +44,7 @@ def test_spec_status_rule():
 def test_junit_structure():
     root = ET.fromstring(to_junit(report()))
     suite = root.find("testsuite")
-    assert suite.get("name") == "niyam.bms" and suite.get("tests") == "4"
+    assert suite.get("name") == "niyamic_ai.bms" and suite.get("tests") == "4"
     assert suite.get("failures") == "1" and root.get("failures") == "1"
     props = {p.get("name"): p.get("value") for p in suite.iter("property")}
     assert props["report_digest"] == "d" * 64 and props["signed"] == "false"
