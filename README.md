@@ -2,11 +2,11 @@
 
 **Temporal guardrails for AI agents.** Think of it as pytest for agent behaviour over time.
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/DTInfinityAI/Niyamic-ai/tree/main/LICENSE)
 ![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%E2%80%933.12-blue.svg)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
 
-<p align="center"><img src="docs/images/niyamic-ai-demo.gif" alt="niyamic-ai demo: a 16-turn bank support call checked turn by turn; at turn 14 the agent re-offers an upgrade three turns after the customer said no, and the rule no_offer_after_refusal fails with margin -0.50 and the reply is blocked" width="820"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/DTInfinityAI/Niyamic-ai/main/docs/images/niyamic-ai-demo.gif" alt="niyamic-ai demo: a 16-turn bank support call checked turn by turn; at turn 14 the agent re-offers an upgrade three turns after the customer said no, and the rule no_offer_after_refusal fails with margin -0.50 and the reply is blocked" width="820"></p>
 
 Most agent failures are about *order and timing*, not about any one message:
 
@@ -72,7 +72,7 @@ def test_catches_the_repeat_offer_at_the_right_turn():
 
 Replay recorded or synthetic conversations in CI. When a prompt change makes the agent
 start re-pitching, a test fails and names the turn. See
-[`examples/quickstart`](examples/quickstart).
+[`examples/quickstart`](https://github.com/DTInfinityAI/Niyamic-ai/tree/main/examples/quickstart).
 
 ## Why temporal logic, and not an LLM judge
 
@@ -83,7 +83,7 @@ the same verdict every time for the same signals. It names the exact turn, and i
 *robustness margin* that says how close a passing conversation came to failing.
 
 Read the full argument, with examples, in
-[Why an LLM judge can't check "never X within 3 turns of Y"](docs/blog/stl-vs-llm-judge.md).
+[Why an LLM judge can't check "never X within 3 turns of Y"](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/docs/blog/stl-vs-llm-judge.md).
 Language models are still useful: they make good **signal providers**, answering per-turn
 questions such as "did the agent make an offer?". Niyamic-ai keeps that judgement separate from
 the logic, so you can see and test each part.
@@ -124,24 +124,24 @@ windows.
 4. **Trace.** Every decision record is redacted and hash-chained, with an optional HMAC.
    `niyamic-ai verify trace.jsonl --rules pack/` replays the signals to check every verdict.
 
-[ARCHITECTURE.md](ARCHITECTURE.md) covers the packages, the reference LangGraph graph and the
+[ARCHITECTURE.md](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/ARCHITECTURE.md) covers the packages, the reference LangGraph graph and the
 latency budget.
 
 ## Integrations
 
 | Framework | What you get | Code |
 |---|---|---|
-| **LangGraph** | `NiyamicAiNode` is a stateless node whose state lives in your checkpointer. `route_on_action` gives you conditional edges | [`niyamic_ai/adapters/langgraph.py`](niyamic_ai/adapters/langgraph.py), [`examples/langgraph_agent`](examples/langgraph_agent) |
-| **Pipecat** | `NiyamicAiProcessor` gates the LLM's speech sentence by sentence and falls back or hands off before text-to-speech | [`niyamic_ai/adapters/pipecat.py`](niyamic_ai/adapters/pipecat.py) |
-| **Claude Agent SDK** | `NiyamicAiHooks` provides `UserPromptSubmit`, `PreToolUse` (deny) and `PostToolUse` hooks | [`niyamic_ai/adapters/claude_agent_sdk.py`](niyamic_ai/adapters/claude_agent_sdk.py) |
-| **Langfuse** | `LangfuseExporter` sends per-rule margins, verdicts and actions as scores, with no message text | [`niyamic_ai/exporters/langfuse_exporter.py`](niyamic_ai/exporters/langfuse_exporter.py) |
-| **OpenTelemetry** | `OTelExporter` adds `niyamic_ai.decision` span events | [`niyamic_ai/exporters/otel.py`](niyamic_ai/exporters/otel.py) |
+| **LangGraph** | `NiyamicAiNode` is a stateless node whose state lives in your checkpointer. `route_on_action` gives you conditional edges | [`niyamic_ai/adapters/langgraph.py`](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/niyamic_ai/adapters/langgraph.py), [`examples/langgraph_agent`](https://github.com/DTInfinityAI/Niyamic-ai/tree/main/examples/langgraph_agent) |
+| **Pipecat** | `NiyamicAiProcessor` gates the LLM's speech sentence by sentence and falls back or hands off before text-to-speech | [`niyamic_ai/adapters/pipecat.py`](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/niyamic_ai/adapters/pipecat.py) |
+| **Claude Agent SDK** | `NiyamicAiHooks` provides `UserPromptSubmit`, `PreToolUse` (deny) and `PostToolUse` hooks | [`niyamic_ai/adapters/claude_agent_sdk.py`](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/niyamic_ai/adapters/claude_agent_sdk.py) |
+| **Langfuse** | `LangfuseExporter` sends per-rule margins, verdicts and actions as scores, with no message text | [`niyamic_ai/exporters/langfuse_exporter.py`](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/niyamic_ai/exporters/langfuse_exporter.py) |
+| **OpenTelemetry** | `OTelExporter` adds `niyamic_ai.decision` span events | [`niyamic_ai/exporters/otel.py`](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/niyamic_ai/exporters/otel.py) |
 
 Install the extras you need, for example `pip install "niyamic-ai[langgraph,langfuse]"`.
 
 ## Flagship example: a bank contact centre
 
-[`examples/callcentre_bfsi`](examples/callcentre_bfsi) holds six rules for Indian
+[`examples/callcentre_bfsi`](https://github.com/DTInfinityAI/Niyamic-ai/tree/main/examples/callcentre_bfsi) holds six rules for Indian
 banking-support calls:
 
 - identity checks before account data;
@@ -165,7 +165,7 @@ violation at the right turn. The keyword provider was written against the same p
 tables that generated the main dataset, so the paraphrased split is the honest test, and
 keyword signals fail it badly. **Signal quality is the bottleneck**, which is why the
 signal provider is pluggable. The LLM-as-judge baseline and the Claude signal provider need
-API credentials and have not been run yet. [docs/BENCHMARK.md](docs/BENCHMARK.md) has the
+API credentials and have not been run yet. [docs/BENCHMARK.md](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/docs/BENCHMARK.md) has the
 commands and the latency-scaling results.
 
 ## Security and privacy
@@ -173,18 +173,18 @@ commands and the latency-scaling results.
 - Personal data is redacted before storage or export. Recognisers cover Aadhaar
   (Verhoeff), PAN, card numbers (Luhn), UPI, IFSC, phone numbers, OTPs and account numbers.
 - Exporters never send message text.
-- [Data flows](docs/DATA_FLOWS.md) lists every outbound connection, and a test fails when a
+- [Data flows](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/docs/DATA_FLOWS.md) lists every outbound connection, and a test fails when a
   new one appears without a row.
-- Further documents: [threat model](docs/THREAT_MODEL.md),
-  [incident response (DPDP)](docs/INCIDENT_RESPONSE.md), [model card](docs/MODEL_CARD.md),
-  [security policy](SECURITY.md).
+- Further documents: [threat model](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/docs/THREAT_MODEL.md),
+  [incident response (DPDP)](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/docs/INCIDENT_RESPONSE.md), [model card](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/docs/MODEL_CARD.md),
+  [security policy](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/SECURITY.md).
 - `make check` runs ruff, mypy, the tests, pip-audit and gitleaks.
 
 ## Also in this package: physical AI
 
 Niyamic-ai started as a scenario-testing toolkit for robot policies. That toolkit covers ODDs,
 scenario sampling, STL scoring and statistical PASS / FAIL verdicts, and it is still here,
-unchanged. See [docs/physical-ai.md](docs/physical-ai.md).
+unchanged. See [docs/physical-ai.md](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/docs/physical-ai.md).
 
 ## Status
 
@@ -196,5 +196,5 @@ Niyamic-ai is alpha: the API may change before 1.0. Planned next:
 
 ## Contributing and licence
 
-Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Niyamic-ai is
-released under the [Apache License 2.0](LICENSE).
+Issues and pull requests are welcome; see [CONTRIBUTING.md](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/CONTRIBUTING.md). Niyamic-ai is
+released under the [Apache License 2.0](https://github.com/DTInfinityAI/Niyamic-ai/tree/main/LICENSE).
