@@ -23,7 +23,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install
-        run: pip install -e ".[dev,sign,store,mcp,gui]"
+        run: pip install -e ".[dev,sign,store,mcp,gui,langgraph,otel]"
       - name: Lint
         run: ruff check .
       - name: Scan for committed credentials
