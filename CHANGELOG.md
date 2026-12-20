@@ -4,7 +4,23 @@ All notable changes to Niyamic-ai are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.8.1] - 2026-12-20
+
+### Added
+
+- **Python 3.13 and 3.14 support.** RTAMT pins an ANTLR runtime that imports `typing.io`,
+  which Python 3.13 removed. `niyamic_ai/_rtamt.py` provides that module before RTAMT is
+  imported; on Python 3.10 to 3.12 nothing changes. CI now runs on 3.10 to 3.14.
+
+### Changed
+
+- Package description now covers every kind of agent: "Temporal guardrails for AI agents:
+  rules, signal temporal logic and evaluation, from voice and LLM agents to robots".
+
+## [0.8.0 on PyPI] - 2026-12-20
+
+First release on PyPI, published as version 0.8.0. It holds everything below that was added
+after the 0.8.0 entry of 2026-10-08.
 
 ### Fixed
 
