@@ -5,18 +5,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "niyamic-ai"  # import name: niyamic_ai
-version = "0.8.0"
-description = "Policy evaluation harness for physical AI"
+version = "0.8.1"
+description = "Temporal guardrails for AI agents: rules, signal temporal logic and evaluation, from voice and LLM agents to robots"
 readme = "README.md"
-requires-python = ">=3.10,<3.13"  # rtamt's antlr4 runtime does not import on 3.13
+requires-python = ">=3.10,<3.15"  # 3.13+: see niyamic_ai/_rtamt.py
 license = {text = "Apache-2.0"}
 authors = [{name = "DTInfinityAI"}]
-keywords = ["robotics", "safety", "verification", "signal temporal logic", "simulation"]
+keywords = ["ai agents", "guardrails", "llm", "voice agents", "evaluation", "signal temporal logic", "robotics", "safety", "verification"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
