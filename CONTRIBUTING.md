@@ -18,7 +18,7 @@ ruff check .
 pytest
 ```
 
-Both run in CI on Python 3.10, 3.11 and 3.12.
+Both run in CI on Python 3.10 to 3.14.
 
 ## Guidelines
 

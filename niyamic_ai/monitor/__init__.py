@@ -24,8 +24,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-import rtamt
-
+from niyamic_ai._rtamt import rtamt
 from niyamic_ai.metrics.stl import SpecError, STLSpec
 
 _TEMPORAL = re.compile(r"\b(always|eventually|historically|once|since|until|unless|prev|next)\b")

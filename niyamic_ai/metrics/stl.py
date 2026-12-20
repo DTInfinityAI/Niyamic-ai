@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Any
 
 import jsonschema
-import rtamt
 
+from niyamic_ai._rtamt import rtamt
 from niyamic_ai.spec import load_schema
 
 _KEYWORDS = {

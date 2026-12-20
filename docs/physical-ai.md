@@ -6,7 +6,7 @@ agents, see the [main README](../README.md).
 
 [![CI](https://github.com/DTInfinityAI/Niyamic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/DTInfinityAI/Niyamic-ai/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](../LICENSE)
-![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%E2%80%933.12-blue.svg)
+![Python 3.10–3.14](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue.svg)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
 
 Niyamic-ai tells you whether a robot policy is safe to deploy, and how confident you can be.
@@ -72,7 +72,7 @@ is re-certified on scenarios it never trained on, so improvement is proven, not 
 
 ## Quick start
 
-**Requirements:** Python 3.10, 3.11 or 3.12.
+**Requirements:** Python 3.10 to 3.14.
 
 ```bash
 git clone https://github.com/DTInfinityAI/Niyamic-ai.git
@@ -1051,7 +1051,7 @@ output below is real; re-recording produces the same numbers.
 
 ## Project status
 
-Niyamic-ai `0.8.0` is **alpha**: the pipeline works end to end and is tested, but APIs and file
+Niyamic-ai `0.8.1` is **alpha**: the pipeline works end to end and is tested, but APIs and file
 formats may change before `1.0`. Known limitations:
 
 - The built-in simulator and the battery ECM are teaching and testing models. A verdict on

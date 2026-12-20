@@ -2,7 +2,7 @@
 
 ## Install
 
-Niyamic-ai needs Python 3.10, 3.11 or 3.12. (RTAMT, used for STL scoring, depends on an ANTLR runtime that does not import on Python 3.13 yet.)
+Niyamic-ai needs Python 3.10 to 3.14.
 
 ```bash
 git clone https://github.com/DTInfinityAI/Niyamic-ai.git

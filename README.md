@@ -3,7 +3,7 @@
 **Temporal guardrails for AI agents.** Think of it as pytest for agent behaviour over time.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/DTInfinityAI/Niyamic-ai/tree/main/LICENSE)
-![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%E2%80%933.12-blue.svg)
+![Python 3.10–3.14](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue.svg)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
 
 <p align="center"><img src="https://raw.githubusercontent.com/DTInfinityAI/Niyamic-ai/main/docs/images/niyamic-ai-demo.gif" alt="niyamic-ai demo: a 16-turn bank support call checked turn by turn; at turn 14 the agent re-offers an upgrade three turns after the customer said no, and the rule no_offer_after_refusal fails with margin -0.50 and the reply is blocked" width="820"></p>
@@ -27,7 +27,7 @@ pip install niyamic-ai
 ```
 
 Until the first PyPI release, install from source with
-`pip install "git+https://github.com/DTInfinityAI/Niyamic-ai"`. Python 3.10–3.12. The core needs
+`pip install "git+https://github.com/DTInfinityAI/Niyamic-ai"`. Python 3.10–3.14. The core needs
 no API keys.
 
 ## Quickstart (no API keys)
