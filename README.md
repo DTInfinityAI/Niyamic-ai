@@ -27,7 +27,7 @@ pip install niyam-ai
 ```
 
 Until the first PyPI release, install from source with
-`pip install "git+https://github.com/DTInfinityAI/Niyam-AI"`. Python 3.10–3.12. The core needs
+`pip install "git+https://github.com/DTInfinityAI/Niyamic-ai"`. Python 3.10–3.12. The core needs
 no API keys.
 
 ## Quickstart (no API keys)

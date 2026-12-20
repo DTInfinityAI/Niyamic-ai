@@ -4,7 +4,7 @@
 
 > Show HN: Niyam – temporal-logic guardrails for voice and chat agents
 
-**URL:** https://github.com/DTInfinityAI/Niyam-AI
+**URL:** https://github.com/DTInfinityAI/Niyamic-ai
 
 **Text:**
 

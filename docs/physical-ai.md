@@ -4,7 +4,7 @@
 STL scoring and statistical verdicts for robot policies. For guardrails on conversational
 agents, see the [main README](../README.md).
 
-[![CI](https://github.com/DTInfinityAI/Niyam-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/DTInfinityAI/Niyam-AI/actions/workflows/ci.yml)
+[![CI](https://github.com/DTInfinityAI/Niyamic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/DTInfinityAI/Niyamic-ai/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](../LICENSE)
 ![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%E2%80%933.12-blue.svg)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
@@ -75,7 +75,7 @@ is re-certified on scenarios it never trained on, so improvement is proven, not 
 **Requirements:** Python 3.10, 3.11 or 3.12.
 
 ```bash
-git clone https://github.com/DTInfinityAI/Niyam-AI.git
+git clone https://github.com/DTInfinityAI/Niyamic-ai.git
 cd Niyam
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -1043,7 +1043,7 @@ output below is real; re-recording produces the same numbers.
 | --- | --- |
 | [SceneSmith setup](#scenesmith-setup) in the README and `examples/scenesmith/run.yaml`, highlighting `type: scenesmith` and `writer: claude`. | "For realistic homes, Niyam connects to SceneSmith. Claude writes a scene description for every test scenario, SceneSmith builds a simulation-ready scene from it, and its validator judges whether the robot finished the task." |
 | `niyam secrets status`. | "Your API keys stay in environment variables or a private secrets file. Reports record only fingerprints, never the keys." |
-| End card: **Niyam** · github.com/DTInfinityAI/Niyam-AI | "Test, find weaknesses, train, re-certify. Robots that get measurably safer every cycle. Niyam." |
+| End card: **Niyam** · github.com/DTInfinityAI/Niyamic-ai | "Test, find weaknesses, train, re-certify. Robots that get measurably safer every cycle. Niyam." |
 
 </details>
 

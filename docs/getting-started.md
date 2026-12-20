@@ -5,8 +5,8 @@
 Niyam needs Python 3.10, 3.11 or 3.12. (RTAMT, used for STL scoring, depends on an ANTLR runtime that does not import on Python 3.13 yet.)
 
 ```bash
-git clone https://github.com/DTInfinityAI/Niyam-AI.git
-cd Niyam-AI
+git clone https://github.com/DTInfinityAI/Niyamic-ai.git
+cd Niyamic-ai
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e .                   # add [llm], [sign] or [dev] for the extras

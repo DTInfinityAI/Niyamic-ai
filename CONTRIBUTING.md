@@ -5,8 +5,8 @@ Thanks for helping make robot policies safer to deploy.
 ## Set up
 
 ```bash
-git clone https://github.com/DTInfinityAI/Niyam-AI.git
-cd Niyam-AI
+git clone https://github.com/DTInfinityAI/Niyamic-ai.git
+cd Niyamic-ai
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,sign]"
 ```

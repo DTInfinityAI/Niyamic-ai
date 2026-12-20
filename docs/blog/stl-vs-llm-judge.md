@@ -168,7 +168,7 @@ worth stating plainly.
 ## Try it
 
 ```bash
-pip install niyam-ai        # or: pip install "git+https://github.com/DTInfinityAI/Niyam-AI"
+pip install niyam-ai        # or: pip install "git+https://github.com/DTInfinityAI/Niyamic-ai"
 niyam demo                  # the bank call above, offline, no API keys
 ```
 

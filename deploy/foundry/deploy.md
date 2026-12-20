@@ -58,7 +58,7 @@ database over SMB, which is not safe.
    your licence and the MATLAB MCP server binary. Check the server with
    `matlab-mcp-server --help`.
 2. Create a `niyam` user, then a virtualenv in `/srv/niyam-worker` with
-   `pip install "niyam[mcp] @ git+https://github.com/DTInfinityAI/Niyam-AI@<tag>"`.
+   `pip install "niyam[mcp] @ git+https://github.com/DTInfinityAI/Niyamic-ai@<tag>"`.
    **Install the same Niyam version as the container image.** The worker refuses bundles whose
    templates differ from its own.
 3. TLS: issue a certificate for the worker's private DNS name from your private CA. Install it

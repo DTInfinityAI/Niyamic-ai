@@ -30,7 +30,7 @@ Kannada-English.
 I've been careful to publish where it falls short, too. The temporal logic is exact, but
 how well each message is understood is still the hard part, and the benchmark shows it.
 
-Code: https://github.com/DTInfinityAI/Niyam-AI
+Code: https://github.com/DTInfinityAI/Niyamic-ai
 Why LLM judges can't check "never X within 3 turns of Y": [link]
 
 If you run voice or chat agents in a regulated industry, I'd like to hear which rules

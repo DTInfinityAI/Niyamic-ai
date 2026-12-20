@@ -29,7 +29,7 @@ Honest numbers on synthetic data: the logic is exact (250/250 violations caught 
 labels). Keyword signals collapse on paraphrases (12/56), so the open question is which
 small local model makes the best signal provider. I'd love results if anyone tries one.
 
-Repo: https://github.com/DTInfinityAI/Niyam-AI · Write-up: [link]
+Repo: https://github.com/DTInfinityAI/Niyamic-ai · Write-up: [link]
 
 ## r/MachineLearning
 
@@ -64,4 +64,4 @@ The write-up argues that judges conflate perception with temporal reasoning: [li
 Feedback welcome, especially pointers to related work on runtime verification for LLM
 agents.
 
-Code (Apache-2.0): https://github.com/DTInfinityAI/Niyam-AI
+Code (Apache-2.0): https://github.com/DTInfinityAI/Niyamic-ai

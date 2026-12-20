@@ -15,7 +15,7 @@
 > `graph.get_graph().draw_mermaid()`. Adds about 0.05 ms per turn on top of signal
 > extraction.
 >
-> https://github.com/DTInfinityAI/Niyam-AI. Feedback on the node API is very welcome.
+> https://github.com/DTInfinityAI/Niyamic-ai. Feedback on the node API is very welcome.
 
 ## Pipecat server (#showcase or equivalent)
 
@@ -29,5 +29,5 @@
 > provider is the latency that matters.
 >
 > Built for Indian contact-centre voice agents (Exotel and Plivo telephony) but works in
-> any pipeline. https://github.com/DTInfinityAI/Niyam-AI. Would love to hear how it behaves
+> any pipeline. https://github.com/DTInfinityAI/Niyamic-ai. Would love to hear how it behaves
 > with interruptions in your setups.

@@ -50,7 +50,7 @@ niyam-gui = "niyam.gui.app:main"
 niyam-matlab-worker = "niyam.backends.matlab_mcp.worker:main"
 
 [project.urls]
-Homepage = "https://github.com/DTInfinityAI/Niyam-AI"
+Homepage = "https://github.com/DTInfinityAI/Niyamic-ai"
 
 [tool.setuptools.packages.find]
 include = ["niyam*"]

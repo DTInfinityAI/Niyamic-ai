@@ -9,7 +9,7 @@
 #
 #   jobs:
 #     safety:
-#       uses: DTInfinityAI/Niyam-AI/.github/workflows/niyam-gate.yml@main
+#       uses: DTInfinityAI/Niyamic-ai/.github/workflows/niyam-gate.yml@main
 #       with:
 #         configs: examples/battery_bms/run_tuned.yaml
 #       secrets:
