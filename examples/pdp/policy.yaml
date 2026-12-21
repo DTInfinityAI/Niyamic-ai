@@ -1,0 +1,82 @@
+# Policy for an SRE agent's executor. The executor asks the PDP before every action;
+# only on "allow" does the secrets broker issue a one-action credential.
+name: sre-agent-actions
+version: "1"
+description: What the remediation agent may do, where, and how often.
+
+schema:
+  context:            # every fact the caller may send, with its type
+    severity: {type: string, enum: [SEV1, SEV2, SEV3, SEV4]}
+    error_budget_left: {type: number}
+    approvals: {type: integer}
+    change_freeze: {type: boolean}
+
+rules:
+  # Safe, reversible actions outside production.
+  - id: nonprod_routine
+    effect: permit
+    when: {principal: {prefix: "agent:"}, action: [restart_pod, scale_up], env: {not: prod}}
+
+  # In production, the agent may restart or scale up on its own during an incident.
+  - id: prod_incident_routine
+    effect: permit
+    when: {principal: {prefix: "agent:"}, action: [restart_pod, scale_up], env: prod,
+           context.severity: [SEV1, SEV2]}
+
+  # Rolling back production always needs a human.
+  - id: prod_rollback_needs_approval
+    effect: approve
+    when: {action: rollout_undo, env: prod}
+    reason: production rollbacks need a human approval
+
+  # Scaling down production is allowed only with error budget to spare.
+  - id: prod_scale_down
+    effect: permit
+    when: {action: scale_down, env: prod, context.error_budget_left: {gte: 0.2}}
+
+  # Deleting data needs two approvals, whoever asks. forbid always beats permit.
+  - id: delete_needs_two_approvals
+    effect: forbid
+    when: {action: delete_data}
+    unless: {context.approvals: {gte: 2}}
+    reason: deleting data needs two approvals
+  - id: delete_with_approvals
+    effect: permit
+    when: {action: delete_data, context.approvals: {gte: 2}}
+
+  # Nothing changes production during a change freeze.
+  - id: change_freeze
+    effect: forbid
+    when: {env: prod, context.change_freeze: true}
+    reason: production is in a change freeze
+
+# Rules about sequences over time, checked on the stream of executed actions and metrics.
+temporal:
+  scope: resource      # each resource has its own history
+  horizon_s: 3600
+  on_missing: deny     # a rule whose data is missing fails closed
+  metrics: [error_rate]
+  derived:
+    restarts_15m: {count: {action: restart_pod}, window_s: 900}
+    error_rate_change_5m: {change: error_rate, window_s: 300}
+  rules:
+    - id: restart_budget
+      applies_to: {action: restart_pod}
+      formula: "restarts_15m <= 2"
+      reason: no more than 2 restarts of one resource in 15 minutes
+
+    - id: no_scale_down_while_errors_rise
+      applies_to: {action: scale_down}
+      formula: "error_rate_change_5m <= 0"
+      reason: never scale down while the error rate is rising
+
+    - id: scale_down_after_quiet_period
+      applies_to: {action: scale_down}
+      formula: "historically[0s:600s](error_rate < 0.02)"
+      reason: scale down only after 10 minutes with the error rate under 2%
+
+    - id: rollback_after_recent_deploy
+      applies_to: {action: rollout_undo}
+      formula: "once[0s:3600s](act_rollout > 0.5)"
+      effect: approve
+      reason: a rollback with no deploy in the last hour needs a second look

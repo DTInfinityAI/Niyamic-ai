@@ -1,0 +1,55 @@
+# Replayed incidents for policy.yaml. Run: niyamic-ai pdp test policy.yaml incidents.yaml
+defaults:
+  intent:
+    principal: agent:executor
+    on_behalf_of: user:oncall
+    resource: deploy/checkout
+    env: prod
+    context: {severity: SEV2, error_budget_left: 0.3}
+
+cases:
+  - name: restart storm is capped at two per 15 minutes
+    steps:
+      - {t: 0,    decide: {action: restart_pod}, expect: allow}
+      - {t: 0,    executed: {action: restart_pod}}
+      - {t: 120,  executed: {action: restart_pod}}
+      - {t: 240,  decide: {action: restart_pod}, expect: deny}
+      - {t: 240,  decide: {action: restart_pod, resource: deploy/cart}, expect: allow}
+      - {t: 1000, decide: {action: restart_pod}, expect: allow}   # the first restart aged out
+
+  - name: no scale-down while errors climb
+    steps:
+      - {t: 0,   metrics: {error_rate: 0.010}, tags: {resource: deploy/checkout}}
+      - {t: 300, metrics: {error_rate: 0.012}, tags: {resource: deploy/checkout}}
+      - {t: 620, metrics: {error_rate: 0.018}, tags: {resource: deploy/checkout}}
+      - {t: 630, decide: {action: scale_down}, expect: deny}
+
+  - name: scale-down after a quiet ten minutes
+    steps:
+      - {t: 0,   metrics: {error_rate: 0.012}}
+      - {t: 300, metrics: {error_rate: 0.011}}
+      - {t: 650, metrics: {error_rate: 0.010}}
+      - {t: 660, decide: {action: scale_down}, expect: allow}
+      - {t: 660, decide: {action: scale_down, context: {error_budget_left: 0.1}}, expect: deny}
+
+  - name: scale-down with no metrics fails closed
+    steps:
+      - {t: 0, decide: {action: scale_down}, expect: deny}
+
+  - name: production rollback needs a human
+    steps:
+      - {t: 0,  executed: {action: rollout}}
+      - {t: 60, decide: {action: rollout_undo}, expect: needs_approval}
+      - {t: 60, decide: {action: rollout_undo, env: staging}, expect: deny}  # no rule permits it
+
+  - name: deleting data needs two approvals
+    steps:
+      - {t: 0, decide: {action: delete_data, context: {approvals: 1}}, expect: deny}
+      - {t: 0, decide: {action: delete_data, context: {approvals: 2}}, expect: allow}
+      - {t: 0, decide: {action: delete_data}, expect: deny}   # approvals missing: fail safe
+
+  - name: change freeze stops even routine production work
+    steps:
+      - {t: 0, decide: {action: restart_pod, context: {change_freeze: true}}, expect: deny}
+      - {t: 0, decide: {action: restart_pod, env: staging, context: {change_freeze: true}},
+         expect: allow}

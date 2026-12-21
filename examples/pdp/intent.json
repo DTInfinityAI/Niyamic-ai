@@ -1,0 +1,3 @@
+{"principal": "agent:executor", "on_behalf_of": "user:oncall", "action": "rollout_undo",
+ "resource": "deploy/checkout", "env": "prod",
+ "context": {"severity": "SEV2", "error_budget_left": 0.3}}
