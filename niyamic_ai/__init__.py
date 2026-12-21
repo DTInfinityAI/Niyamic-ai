@@ -9,7 +9,7 @@ keeps a tamper-evident record of each decision.
 The physical-AI scenario-testing toolkit (ODD, sampling, STL verdicts) lives in the same
 package; see docs/physical-ai.md.
 """
-__version__ = "0.8.2"
+__version__ = "0.8.3"
 
 from niyamic_ai.guard import Decision, Guard  # noqa: E402
 from niyamic_ai.harness import EvaluationResult, RunRecord, evaluate  # noqa: E402

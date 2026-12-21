@@ -1051,7 +1051,7 @@ output below is real; re-recording produces the same numbers.
 
 ## Project status
 
-Niyamic-ai `0.8.2` is **alpha**: the pipeline works end to end and is tested, but APIs and file
+Niyamic-ai `0.8.3` is **alpha**: the pipeline works end to end and is tested, but APIs and file
 formats may change before `1.0`. Known limitations:
 
 - The built-in simulator and the battery ECM are teaching and testing models. A verdict on
