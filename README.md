@@ -139,6 +139,24 @@ latency budget.
 
 Install the extras you need, for example `pip install "niyamic-ai[langgraph,langfuse]"`.
 
+## Policy decision point for agent actions
+
+Rules on what an agent *says* are half the job; the other half is what it *does*.
+`niyamic_ai.pdp` is a policy decision point: the executor sends structured facts (principal,
+action, resource, environment and typed context, never the prompt) before every action and gets
+back `allow`, `needs_approval` or `deny`. Default deny, forbid beats permit, and temporal rules
+such as "no more than two restarts in 15 minutes" or "no scale-down while errors rise" run as
+STL over the stream of executed actions and metrics and reach the policy as `temporal_ok`.
+Decisions are hash-chained with the policy version, a candidate policy can run in shadow mode,
+and OPA can be the policy engine.
+
+```bash
+niyamic-ai pdp test examples/pdp/policy.yaml examples/pdp/incidents.yaml   # replay incidents
+niyamic-ai pdp serve examples/pdp/policy.yaml --audit pdp.jsonl            # HTTP on 127.0.0.1:8282
+```
+
+See [docs/policy-decision-point.md](https://github.com/DTInfinityAI/Niyamic-ai/blob/main/docs/policy-decision-point.md).
+
 ## Flagship example: a bank contact centre
 
 [`examples/callcentre_bfsi`](https://github.com/DTInfinityAI/Niyamic-ai/tree/main/examples/callcentre_bfsi) holds six rules for Indian

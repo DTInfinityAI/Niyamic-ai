@@ -29,6 +29,9 @@ $ niyamic-ai --help
 | `niyamic-ai laya items TRAIN --model-dir DIR [-o train_items.pt]` | Tokenize training rows for Laya's fine-tuning script (needs `niyamic-ai[laya]`). |
 | `niyamic-ai laya eval HELDOUT --checkpoint C [--baseline B] [-o report.json]` | Per-level accuracy and calibration. With `--baseline`, exits 0 only if the checkpoint should be promoted. |
 | `niyamic-ai laya due [--manifest M] [--every 300]` | Exits 0 when enough new human approvals have accumulated to retrain. |
+| `niyamic-ai pdp check POLICY INTENT_JSON` | One policy decision as JSON (`-` reads the intent from stdin). See [policy decision point](policy-decision-point.md). |
+| `niyamic-ai pdp test POLICY CASES` | Replay incident timelines and compare decisions; exits 1 on a mismatch. |
+| `niyamic-ai pdp serve POLICY [--host 127.0.0.1] [--port 8282] [--audit FILE] [--shadow POLICY]` | Run the decision service. Requires a bearer token when `NIYAMIC_AI_PDP_TOKEN` is set. |
 | `niyamic-ai secrets status [NAME...] [--fingerprint sha256\|hmac\|none]` | Which secrets are set and where from, with fingerprints. Never prints values. |
 | `niyamic-ai secrets scan PATH...` | Find credential-shaped strings in files; exits 1 if any are found. |
 | `niyamic-ai schema {odd,stl_specs,ontology}` | Print a bundled JSON Schema. |

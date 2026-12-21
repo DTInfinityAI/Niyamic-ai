@@ -4,6 +4,20 @@ All notable changes to Niyamic-ai are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Policy decision point** (`niyamic_ai.pdp`, `niyamic-ai pdp check|test|serve`). An agent's
+  executor asks before every action and gets `allow`, `needs_approval` or `deny`. Intents are
+  structured facts with a typed, declared context, so a prompt cannot be sent. Default deny;
+  forbid beats approve beats permit; a missing fact never satisfies a condition. Temporal rules
+  are bounded past-time STL over executed actions and metrics, scoped per resource, failing
+  closed on missing data, and reach the policy as `temporal_ok`. Hash-chained audit with the
+  policy version, shadow policies, an OPA backend that fails closed, an HTTP service with a
+  bearer token, and incident replay files. Example policy, Rego and Cedar versions in
+  `examples/pdp`.
+
 ## [0.8.2] - 2026-12-21
 
 ### Added

@@ -18,5 +18,6 @@
 | [MCP server](mcp-server.md) | Tools, resources, jobs, the security model, and what a verdict on a model means |
 | [MCP clients](mcp-clients.md) | The Niyamic-ai MCP server: workspace, policy allowlist, ODD approval, Claude Code / Desktop / VS Code / HTTP / Foundry setup |
 | [Agent playbook](agent-playbook.md) | How an AI agent should drive Niyamic-ai over MCP, and the rules it must keep |
+| [Policy decision point](policy-decision-point.md) | Allow / needs-approval / deny for agent actions, temporal rules, audit, shadow mode, OPA and Cedar |
 | [Credentials and API keys](secrets.md) | Setting keys safely, fingerprints in reports, leak scanning |
 | [Command-line reference](cli.md) | Every `niyamic-ai` command, option and exit code |

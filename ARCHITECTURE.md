@@ -24,6 +24,7 @@ turn ─▶ signals ─▶ online STL monitor ─▶ actions ─▶ decision rec
 | `niyamic_ai/exporters` | Langfuse scores, JSON lines, OpenTelemetry span events; payloads carry no turn text |
 | `niyamic_ai/adapters` | LangGraph node, Claude Agent SDK hooks, Pipecat processor |
 | `niyamic_ai/evaluation.py`, `niyamic_ai/baselines` | Regression scoring and an LLM-as-judge baseline |
+| `niyamic_ai/pdp` | Policy decision point for agent actions: strict intents, permit / approve / forbid rules, past-time STL over the action and metric stream (`temporal_ok`), audit, shadow policies, OPA backend, HTTP service |
 
 The physical-AI harness from the project's earlier life (offline STL over
 sampled robot traces, ODD specs, evidence ledger, MCP server and GUI) is still in
