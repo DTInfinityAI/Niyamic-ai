@@ -1,0 +1,37 @@
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: NETWORK_SIMPLEX
+---
+flowchart LR
+    caller(["Customer"])
+    agent["Your agent<br/>LangGraph · Pipecat<br/>Agent SDK · Python"]
+    caller -->|"customer turn"| agent
+
+    subgraph guard ["Niyamic-ai · in your process"]
+        direction LR
+        signals["1 · Signals<br/>text → numbers"]
+        monitor["2 · STL monitor<br/>every rule,<br/>every turn"]
+        action{"3 · Strongest<br/>action"}
+        signals --> monitor --> action
+    end
+
+    rules[("Rules · YAML<br/>never X before Y")]
+    agent -->|"turn · draft"| signals
+    rules -.-> monitor
+
+    reply(["Reply delivered"])
+    human(["Human agent"])
+    action -->|"allow · alert"| reply
+    action -->|"rewrite"| agent
+    action -->|"block · handoff"| human
+
+    record[("4 · Record<br/>hash chain<br/>Langfuse · OTel")]
+    action --> record
+
+    subgraph ci ["CI · same rules"]
+        direction LR
+        corpus[("Recorded<br/>conversations")] --> test["niyamic-ai test<br/>fails the build"]
+    end
+    rules -.-> test

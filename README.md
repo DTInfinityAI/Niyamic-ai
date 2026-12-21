@@ -26,9 +26,7 @@ length.
 pip install niyamic-ai
 ```
 
-Until the first PyPI release, install from source with
-`pip install "git+https://github.com/DTInfinityAI/Niyamic-ai"`. Python 3.10–3.14. The core needs
-no API keys.
+Python 3.10–3.14. The core needs no API keys.
 
 ## Quickstart (no API keys)
 
@@ -109,6 +107,8 @@ validates and lints a pack, for example flagging undefined signals or unbounded 
 windows.
 
 ## How it works
+
+<p align="center"><img src="https://raw.githubusercontent.com/DTInfinityAI/Niyamic-ai/main/docs/diagrams/architecture.png" alt="Architecture: the customer's turn reaches your agent (LangGraph, Pipecat, Claude Agent SDK or plain Python), which passes each turn and each draft reply to Niyamic-ai running in the same process. Niyamic-ai turns the text into signals, an STL monitor checks every rule on every turn, and the strongest action is chosen: allow or alert delivers the reply, rewrite sends it back to the agent, block or handoff passes the call to a human agent. Every decision goes to a hash-chained record exported to Langfuse or OpenTelemetry. The same YAML rules run in CI against recorded conversations and fail the build when one is broken." width="900"></p>
 
 1. **Signals.** A provider answers typed questions about each turn and returns numbers in
    [0, 1]. Providers:
