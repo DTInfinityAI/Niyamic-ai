@@ -694,6 +694,54 @@ def cmd_secrets_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pdp_check(args: argparse.Namespace) -> int:
+    from niyamic_ai.pdp import Policy, PolicyDecisionPoint
+
+    pdp = PolicyDecisionPoint(Policy.load(args.policy))
+    data = json.loads(Path(args.intent).read_text("utf-8") if args.intent != "-"
+                      else sys.stdin.read())
+    d = pdp.decide(data)
+    print(json.dumps(d.to_dict(), indent=2))
+    return 0
+
+
+def cmd_pdp_test(args: argparse.Namespace) -> int:
+    from niyamic_ai.pdp import Policy
+    from niyamic_ai.pdp.cases import load_cases, run_cases
+
+    policy = Policy.load(args.policy)
+    report = run_cases(policy, load_cases(args.cases))
+    for r in report.results:
+        mark = "ok  " if r.ok else "FAIL"
+        print(f"{mark} {r.case} [step {r.step}]: expected {r.expected}, got {r.got}"
+              + ("" if r.ok else f" ({r.reason})"))
+    print(f"{policy.name} {policy.version}: {len(report.results) - len(report.failures)}"
+          f"/{len(report.results)} decisions as expected")
+    return 0 if report.ok else 1
+
+
+def cmd_pdp_serve(args: argparse.Namespace) -> int:
+    from niyamic_ai.pdp import Policy, PolicyDecisionPoint
+    from niyamic_ai.pdp.server import make_server
+    from niyamic_ai.trace import TraceWriter
+
+    pdp = PolicyDecisionPoint(
+        Policy.load(args.policy),
+        audit=TraceWriter(args.audit) if args.audit else None,
+        shadow=Policy.load(args.shadow) if args.shadow else None)
+    server = make_server(pdp, args.host, args.port)
+    shadow = f", shadow {pdp.shadow.name} {pdp.shadow.version}" if pdp.shadow else ""
+    print(f"PDP {pdp.policy.name} {pdp.policy.version}{shadow} on "
+          f"http://{args.host}:{server.server_address[1]}", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def cmd_test(args: argparse.Namespace) -> int:
     from niyamic_ai.config import load_run_config
     from niyamic_ai.runner import execute
@@ -1005,6 +1053,25 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--manifest", help="manifest.json of the last training dataset")
     q.add_argument("--every", type=int, default=300, help="new human approvals per retrain")
     q.set_defaults(func=cmd_laya_due)
+
+    p = sub.add_parser("pdp", help="policy decision point for agent actions")
+    pdp_sub = p.add_subparsers(dest="pdp_command", required=True)
+    q = pdp_sub.add_parser("check", help="decide on one intent (JSON file, or - for stdin)")
+    q.add_argument("policy")
+    q.add_argument("intent")
+    q.set_defaults(func=cmd_pdp_check)
+    q = pdp_sub.add_parser("test", help="replay incidents; exit 1 unless every decision is "
+                           "as expected")
+    q.add_argument("policy")
+    q.add_argument("cases")
+    q.set_defaults(func=cmd_pdp_test)
+    q = pdp_sub.add_parser("serve", help="run the PDP as an HTTP service")
+    q.add_argument("policy")
+    q.add_argument("--host", default="127.0.0.1")
+    q.add_argument("--port", type=int, default=8282)
+    q.add_argument("--audit", help="append hash-chained decision records to this file")
+    q.add_argument("--shadow", help="a candidate policy evaluated alongside, never enforced")
+    q.set_defaults(func=cmd_pdp_serve)
 
     p = sub.add_parser("secrets", help="check credentials without revealing them")
     secrets_sub = p.add_subparsers(dest="secrets_command", required=True)
