@@ -4,6 +4,17 @@ All notable changes to Niyamic-ai are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.8.2] - 2026-12-21
+
+### Added
+
+- Architecture diagram in the README ("How it works"): how Niyamic-ai sits beside an agent,
+  the allow, rewrite, block and handoff paths, the decision record, and the same rules in CI.
+
+### Changed
+
+- README: removed the install note that predated the PyPI release.
+
 ## [0.8.1] - 2026-12-20
 
 ### Added
