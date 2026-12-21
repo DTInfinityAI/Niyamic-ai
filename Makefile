@@ -10,7 +10,7 @@ lint:
 	$(PY) -m ruff check .
 
 type:
-	$(PY) -m mypy --ignore-missing-imports --follow-imports=silent niyamic_ai/core niyamic_ai/rules niyamic_ai/signals niyamic_ai/redact niyamic_ai/trace niyamic_ai/guard.py niyamic_ai/exporters niyamic_ai/adapters niyamic_ai/evaluation.py
+	$(PY) -m mypy --ignore-missing-imports --follow-imports=silent niyamic_ai/core niyamic_ai/rules niyamic_ai/signals niyamic_ai/redact niyamic_ai/trace niyamic_ai/guard.py niyamic_ai/exporters niyamic_ai/adapters niyamic_ai/evaluation.py niyamic_ai/pdp
 
 test:
 	$(PY) -m pytest -q
